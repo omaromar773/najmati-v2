@@ -1,7 +1,7 @@
-/* grade-selector.js - Clean 2-button bottom bar + unified Options & Grades popup */
+/* grade-selector.js v7 - Bulletproof 2-button bottom bar + Options & Grades popup */
 (function () {
-  if (window.__njUnifiedNavLoaded) return;
-  window.__njUnifiedNavLoaded = true;
+  if (window.__njUnifiedNavV7) return;
+  window.__njUnifiedNavV7 = true;
 
   const STORAGE_KEY = "nj_selected_grade";
   const NAV_KEYWORDS = ["الدروس", "المخترع", "نجمون", "العبقري", "المراجعة", "الأم", "التسويق"];
@@ -24,7 +24,7 @@
   }
 
   let currentGrade = readSavedGrade();
-  let originalNavItems = [];
+  let capturedItems = [];
   let lessonsOriginalBtn = null;
   window.NJ_ACTIVE_GRADE = currentGrade;
 
@@ -34,104 +34,37 @@
   };
 
   function injectStyles() {
-    if (document.getElementById("njUnifiedNavStyles")) return;
+    if (document.getElementById("njUnifiedNavStylesV7")) return;
     const style = document.createElement("style");
-    style.id = "njUnifiedNavStyles";
+    style.id = "njUnifiedNavStylesV7";
     style.textContent = `
       .nj-hidden-original-nav {
         display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
       }
 
       #njCleanBottomBar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 9990;
-        background: #ffffff;
-        border-top: 1.5px solid #e2e8f0;
-        box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
-        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        direction: rtl;
-        font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 2147483000 !important;
+        background: #ffffff !important;
+        border-top: 2px solid #e2e8f0 !important;
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12) !important;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 12px !important;
+        direction: rtl !important;
+        font-family: "Cairo", "Tajawal", system-ui, sans-serif !important;
       }
 
       .nj-bar-btn {
         flex: 1;
         max-width: 220px;
-        height: 46px;
+        height: 48px;
         border-radius: 16px;
-        border: 2px solid #e2e8f0;
-        background: #f8fafc;
-        color: #1e293b;
-        font-family: inherit;
-        font-size: 15px;
-        font-weight: 900;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        cursor: pointer;
-        touch-action: manipulation;
-        transition: transform 0.14s ease, background-color 0.14s ease;
-      }
-      .nj-bar-btn:active {
-        transform: scale(0.96);
-      }
-      .nj-bar-btn.is-primary {
-        background: linear-gradient(135deg, #4f46e5, #6366f1);
-        color: #ffffff;
-        border-color: transparent;
-        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
-      }
-
-      #njOptionsBackdrop {
-        position: fixed;
-        inset: 0;
-        z-index: 9998;
-        background: rgba(15, 23, 42, 0.5);
-        backdrop-filter: blur(3px);
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
-        padding: 12px;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s ease;
-        direction: rtl;
-        font-family: "Cairo", "Tajawal", system-ui, sans-serif;
-      }
-      #njOptionsBackdrop.is-open {
-        opacity: 1;
-        pointer-events: auto;
-      }
-
-      .nj-options-sheet {
-        width: 100%;
-        max-width: 480px;
-        max-height: 82vh;
-        overflow-y: auto;
-        background: #ffffff;
-        border-radius: 24px;
-        padding: 18px 16px 22px;
-        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
-        transform: translateY(24px);
-        transition: transform 0.22s ease;
-      }
-      #njOptionsBackdrop.is-open .nj-options-sheet {
-        transform: translateY(0);
-      }
-
-      .nj-sheet-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 14px;
-      }
-      .nj-sheet-title {
-        margin: 0;
-        font-size: 16.5
+        

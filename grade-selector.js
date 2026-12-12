@@ -1,4 +1,4 @@
-/* grade-selector.js - 6-grade selector bar for Najmati platform */
+/* grade-selector.js - Lightweight 6-grade selector bar for Najmati platform */
 (function () {
   if (window.__njGradeSelectorLoaded) return;
   window.__njGradeSelectorLoaded = true;
@@ -6,12 +6,12 @@
   const STORAGE_KEY = "nj_selected_grade";
 
   const GRADES = [
-    { grade: 1, label: "الصف الأول", short: "الأول", badge: "م1", accent: "#ec4899", soft: "#fdf2f8", gameMode: "coloring-starter" },
-    { grade: 2, label: "الصف الثاني", short: "الثاني", badge: "م2", accent: "#8b5cf6", soft: "#f5f3ff", gameMode: "coloring-match" },
-    { grade: 3, label: "الصف الثالث", short: "الثالث", badge: "م3", accent: "#0ea5e9", soft: "#f0f9ff", gameMode: "math-spelling-studio" },
-    { grade: 4, label: "الصف الرابع", short: "الرابع", badge: "م4", accent: "#10b981", soft: "#ecfdf5", gameMode: "challenge-lab-4" },
-    { grade: 5, label: "الصف الخامس", short: "الخامس", badge: "م5", accent: "#f59e0b", soft: "#fffbeb", gameMode: "challenge-lab-5" },
-    { grade: 6, label: "الصف السادس", short: "السادس", badge: "م6", accent: "#ef4444", soft: "#fef2f2", gameMode: "challenge-lab-6" }
+    { grade: 1, label: "الصف الأول", badge: "1م", accent: "#ec4899", soft: "#fdf2f8", gameMode: "coloring-starter" },
+    { grade: 2, label: "الصف الثاني", badge: "2م", accent: "#8b5cf6", soft: "#f5f3ff", gameMode: "coloring-match" },
+    { grade: 3, label: "الصف الثالث", badge: "3م", accent: "#0ea5e9", soft: "#f0f9ff", gameMode: "math-spelling-studio" },
+    { grade: 4, label: "الصف الرابع", badge: "4م", accent: "#10b981", soft: "#ecfdf5", gameMode: "challenge-lab-4" },
+    { grade: 5, label: "الصف الخامس", badge: "5م", accent: "#f59e0b", soft: "#fffbeb", gameMode: "challenge-lab-5" },
+    { grade: 6, label: "الصف السادس", badge: "6م", accent: "#ef4444", soft: "#fef2f2", gameMode: "challenge-lab-6" }
   ];
 
   function readSavedGrade() {
@@ -47,6 +47,8 @@
         box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
         direction: rtl;
         font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+        position: relative;
+        z-index: 2;
       }
       .nj-grades-header {
         display: flex;
@@ -102,7 +104,7 @@
         color: #1e293b;
         font-family: inherit;
         cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+        transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
       }
       .nj-grade-card:hover {
         transform: translateY(-2px);
@@ -165,9 +167,10 @@
     );
   }
 
-  function findMountTarget() {
+  function mountGradesBar() {
     if (document.getElementById("njGradesBarWrap")) {
-      return document.getElementById("njGradesBarWrap");
+      syncCardsUI();
+      return;
     }
 
     const wrap = document.createElement("section");
@@ -208,23 +211,19 @@
     }
 
     syncCardsUI();
-    return wrap;
   }
 
   function init() {
     injectGradeStyles();
-    findMountTarget();
-    syncCardsUI();
+    mountGradesBar();
 
     const observer = new MutationObserver(() => {
       if (!document.getElementById("njGradesBarWrap")) {
-        findMountTarget();
-      } else {
-        syncCardsUI();
+        mountGradesBar();
       }
     });
     if (document.body) {
-      observer.observe(document.body, { childList: true, subtree: true });
+      observer.observe(document.body, { childList: true, subtree: false });
     }
   }
 

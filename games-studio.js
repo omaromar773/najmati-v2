@@ -1,4 +1,4 @@
-/* games-studio.js - Interactive Shape Coloring Game for Najmati */
+/* games-studio.js - Standalone full Shape Coloring Game + auto-placement under Smart Inventor next to Study of 10 */
 (function () {
   if (window.__njGamesStudioLoaded) return;
   window.__njGamesStudioLoaded = true;
@@ -11,7 +11,6 @@
     { shape: "triangle", label: "مثلث", color: "#fb923c" }
   ];
 
-  // Grid map of shapes inside the friendly dino/board frame (0 = empty/border)
   const BOARD_SHAPES = [
     ["circle", "star", "square", "heart", "triangle", "circle"],
     ["star", "heart", "triangle", "circle", "square", "star"],
@@ -166,40 +165,121 @@
     });
   }
 
-  function injectLauncherChip() {
-    if (document.getElementById("njShapeGameChip")) return;
+  function normalizeArabic(text) {
+    return String(text || "")
+      .replace(/[٠-٩]/g, function (d) {
+        return String(d.charCodeAt(0) - 1632);
+      })
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
-    const chip = document.createElement("button");
-    chip.id = "njShapeGameChip";
-    chip.type = "button";
-    chip.innerHTML = "🎨 تلوين الأشكال";
-    chip.style.cssText = [
-      "position:fixed",
-      "bottom:84px",
-      "left:14px",
-      "z-index:840",
-      "background:#ec4899",
-      "color:#ffffff",
-      "border:2px solid #ffffff",
-      "border-radius:14px",
-      "padding:8px 12px",
-      "font-size:12.5px",
-      "font-weight:900",
-      "box-shadow:0 6px 16px rgba(236,72,153,0.3)",
-      "cursor:pointer"
-    ].join(";");
-
-    chip.addEventListener("click", function () {
-      ensureGameModal();
-      document.getElementById("njShapeGameModal").style.display = "flex";
+  function findTargetSlot() {
+    const allEls = Array.from(document.querySelectorAll("button, a, div, span"));
+    const smartInventor = allEls.find(function (el) {
+      const t = normalizeArabic(el.textContent);
+      return t.includes("المخترع الذكي") && el.offsetParent !== null && t.length < 45;
     });
 
-    document.body.appendChild(chip);
+    const studyTen = allEls.find(function (el) {
+      const t = normalizeArabic(el.textContent);
+      return (t.includes("مذاكرة من 10") || t.includes("مذاكرة من ١٠")) && el.offsetParent !== null && t.length < 45;
+    });
+
+    return { smartInventor: smartInventor, studyTen: studyTen };
+  }
+
+  function placeGameButton() {
+    let btn = document.getElementById("njShapeGameChip");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "njShapeGameChip";
+      btn.type = "button";
+      btn.innerHTML = "🎨 تلوين الأشكال";
+      btn.addEventListener("click", function () {
+        ensureGameModal();
+        document.getElementById("njShapeGameModal").style.display = "flex";
+      });
+    }
+
+    const targets = findTargetSlot();
+
+    if (targets.studyTen && targets.studyTen.parentElement) {
+      btn.style.cssText = [
+        "display:inline-flex",
+        "align-items:center",
+        "justify-content:center",
+        "gap:6px",
+        "background:#ec4899",
+        "color:#ffffff",
+        "border:none",
+        "border-radius:12px",
+        "padding:10px 14px",
+        "font-size:13px",
+        "font-weight:900",
+        "box-shadow:0 4px 12px rgba(236,72,153,0.25)",
+        "cursor:pointer",
+        "margin-top:6px"
+      ].join(";");
+      if (targets.studyTen.nextElementSibling !== btn) {
+        targets.studyTen.insertAdjacentElement("afterend", btn);
+      }
+      return;
+    }
+
+    if (targets.smartInventor && targets.smartInventor.parentElement) {
+      btn.style.cssText = [
+        "display:inline-flex",
+        "align-items:center",
+        "justify-content:center",
+        "gap:6px",
+        "background:#ec4899",
+        "color:#ffffff",
+        "border:none",
+        "border-radius:12px",
+        "padding:10px 14px",
+        "font-size:13px",
+        "font-weight:900",
+        "box-shadow:0 4px 12px rgba(236,72,153,0.25)",
+        "cursor:pointer",
+        "margin-top:6px"
+      ].join(";");
+      if (targets.smartInventor.nextElementSibling !== btn) {
+        targets.smartInventor.insertAdjacentElement("afterend", btn);
+      }
+      return;
+    }
+
+    if (!btn.parentElement) {
+      btn.style.cssText = [
+        "position:fixed",
+        "bottom:84px",
+        "left:14px",
+        "z-index:840",
+        "background:#ec4899",
+        "color:#ffffff",
+        "border:2px solid #ffffff",
+        "border-radius:14px",
+        "padding:8px 12px",
+        "font-size:12.5px",
+        "font-weight:900",
+        "cursor:pointer"
+      ].join(";");
+      document.body.appendChild(btn);
+    }
+  }
+
+  function init() {
+    placeGameButton();
+    const observer = new MutationObserver(placeGameButton);
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(placeGameButton, 600);
+    setTimeout(placeGameButton, 1500);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", injectLauncherChip);
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    injectLauncherChip();
+    init();
   }
 })();

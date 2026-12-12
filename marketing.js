@@ -1,10 +1,24 @@
-/* marketing.js - Separate bottom-nav icon next to Mom tab */
+/* marketing.js - Place icon in bottom nav next to Mom tab and hide legacy floating button */
 (function () {
   if (window.__njMarketingLoaded) return;
   window.__njMarketingLoaded = true;
 
   const ADMIN_PASS = "omar1989";
   const STORAGE_KEY = "najmati_marketers_v1";
+
+  function hideOldFloatingButtons() {
+    document.querySelectorAll("button, div, a").forEach(function (el) {
+      if (el.id === "njMarketingNavBtn" || el.closest("#njMarketingModal")) return;
+      const txt = (el.textContent || "").trim();
+      const style = window.getComputedStyle(el);
+      if (
+        (txt.includes("التسويق") || txt.includes("العمولات")) &&
+        style.position === "fixed"
+      ) {
+        el.style.display = "none";
+      }
+    });
+  }
 
   function loadMarketers() {
     try {
@@ -18,9 +32,20 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   }
 
+  function findBottomBar() {
+    return (
+      document.querySelector("nav.bottom-nav") ||
+      document.querySelector(".bottom-nav") ||
+      document.querySelector(".nav-bar") ||
+      document.querySelector("footer nav") ||
+      document.querySelector("nav")
+    );
+  }
+
   function injectNavIcon() {
-    const bottomNav = document.querySelector("nav.bottom-nav, .bottom-nav, .nav-bar");
-    if (!bottomNav || document.getElementById("njMarketingNavBtn")) return;
+    hideOldFloatingButtons();
+    const bar = findBottomBar();
+    if (!bar || document.getElementById("njMarketingNavBtn")) return;
 
     const btn = document.createElement("button");
     btn.id = "njMarketingNavBtn";
@@ -30,7 +55,7 @@
     btn.innerHTML = `<span class="nav-ico">💼</span><span>التسويق</span>`;
     btn.addEventListener("click", openMarketingModal);
 
-    bottomNav.appendChild(btn);
+    bar.appendChild(btn);
   }
 
   function ensureModal() {

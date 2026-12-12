@@ -1,4 +1,4 @@
-/* grade-selector.js - Compact collapsible 6-grade bar for Najmati platform */
+/* grade-selector.js - App-style floating button + popup drawer for Najmati */
 (function () {
   if (window.__njGradeSelectorLoaded) return;
   window.__njGradeSelectorLoaded = true;
@@ -6,12 +6,12 @@
   const STORAGE_KEY = "nj_selected_grade";
 
   const GRADES = [
-    { grade: 1, label: "الصف الأول", badge: "1م", accent: "#ec4899", soft: "#fdf2f8", gameMode: "coloring-starter" },
-    { grade: 2, label: "الصف الثاني", badge: "2م", accent: "#8b5cf6", soft: "#f5f3ff", gameMode: "coloring-match" },
-    { grade: 3, label: "الصف الثالث", badge: "3م", accent: "#0ea5e9", soft: "#f0f9ff", gameMode: "math-spelling-studio" },
-    { grade: 4, label: "الصف الرابع", badge: "4م", accent: "#10b981", soft: "#ecfdf5", gameMode: "challenge-lab-4" },
-    { grade: 5, label: "الصف الخامس", badge: "5م", accent: "#f59e0b", soft: "#fffbeb", gameMode: "challenge-lab-5" },
-    { grade: 6, label: "الصف السادس", badge: "6م", accent: "#ef4444", soft: "#fef2f2", gameMode: "challenge-lab-6" }
+    { grade: 1, label: "الصف الأول", short: "الأول", badge: "1م", accent: "#ec4899", soft: "#fdf2f8", gameMode: "coloring-starter" },
+    { grade: 2, label: "الصف الثاني", short: "الثاني", badge: "2م", accent: "#8b5cf6", soft: "#f5f3ff", gameMode: "coloring-match" },
+    { grade: 3, label: "الصف الثالث", short: "الثالث", badge: "3م", accent: "#0ea5e9", soft: "#f0f9ff", gameMode: "math-spelling-studio" },
+    { grade: 4, label: "الصف الرابع", short: "الرابع", badge: "4م", accent: "#10b981", soft: "#ecfdf5", gameMode: "challenge-lab-4" },
+    { grade: 5, label: "الصف الخامس", short: "الخامس", badge: "5م", accent: "#f59e0b", soft: "#fffbeb", gameMode: "challenge-lab-5" },
+    { grade: 6, label: "الصف السادس", short: "السادس", badge: "6م", accent: "#ef4444", soft: "#fef2f2", gameMode: "challenge-lab-6" }
   ];
 
   function readSavedGrade() {
@@ -23,7 +23,6 @@
   }
 
   let currentGrade = readSavedGrade();
-  let isCollapsed = true;
   window.NJ_ACTIVE_GRADE = currentGrade;
 
   window.njGetGradeInfo = function (gradeNum) {
@@ -31,148 +30,188 @@
     return GRADES.find((g) => g.grade === target) || GRADES[0];
   };
 
-  function injectGradeStyles() {
-    if (document.getElementById("njGradeBarStyles")) return;
+  function injectStyles() {
+    if (document.getElementById("njGradePopupStyles")) return;
     const style = document.createElement("style");
-    style.id = "njGradeBarStyles";
+    style.id = "njGradePopupStyles";
     style.textContent = `
-      #njGradesBarWrap {
-        width: 100%;
-        max-width: 960px;
-        margin: 8px auto 10px;
-        padding: 8px 12px;
-        box-sizing: border-box;
-        background: #ffffff;
-        border: 1.5px solid #e2e8f0;
-        border-radius: 16px;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-        direction: rtl;
-        font-family: "Cairo", "Tajawal", system-ui, sans-serif;
-        position: relative;
-        z-index: 2;
-      }
-      .nj-compact-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        min-height: 34px;
-      }
-      .nj-compact-status {
+      #njFloatingGradeBtn {
+        position: fixed;
+        bottom: 78px;
+        left: 14px;
+        z-index: 9990;
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        padding: 9px 14px;
+        border-radius: 999px;
+        border: 2px solid #ec4899;
+        background: #ffffff;
+        color: #ec4899;
+        font-family: "Cairo", "Tajawal", system-ui, sans-serif;
         font-size: 13px;
         font-weight: 900;
-        padding: 4px 10px;
-        border-radius: 999px;
-        border: 1.5px solid currentColor;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+        cursor: pointer;
+        direction: rtl;
+        touch-action: manipulation;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
       }
-      .nj-toggle-grid-btn {
-        border: 1.5px solid #cbd5e1;
-        background: #f8fafc;
-        color: #1e293b;
-        border-radius: 999px;
-        padding: 5px 12px;
-        font-family: inherit;
-        font-size: 12px;
+      #njFloatingGradeBtn:active {
+        transform: scale(0.95);
+      }
+
+      #njGradeBackdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        background: rgba(15, 23, 42, 0.48);
+        backdrop-filter: blur(3px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 14px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        direction: rtl;
+        font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+      }
+      #njGradeBackdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .nj-grade-sheet {
+        width: 100%;
+        max-width: 440px;
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 18px 16px 20px;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+        transform: translateY(24px);
+        transition: transform 0.22s ease;
+      }
+      #njGradeBackdrop.is-open .nj-grade-sheet {
+        transform: translateY(0);
+      }
+
+      .nj-sheet-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .nj-sheet-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 900;
+        color: #0f172a;
+      }
+      .nj-sheet-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 18px;
         font-weight: 800;
         cursor: pointer;
-      }
-      .nj-grades-expanded {
-        margin-top: 10px;
-        padding-top: 10px;
-        border-top: 1px dashed #e2e8f0;
-      }
-      .nj-grades-expanded[hidden] {
-        display: none;
-      }
-      .nj-grades-grid {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 6px;
-      }
-      @media (max-width: 720px) {
-        .nj-grades-grid {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-      }
-      .nj-grade-card {
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
-        padding: 8px 6px;
-        border-radius: 14px;
-        border: 1.5px solid #e2e8f0;
+      }
+
+      .nj-sheet-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .nj-sheet-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 2px solid #e2e8f0;
         background: #f8fafc;
         color: #1e293b;
         font-family: inherit;
         cursor: pointer;
+        touch-action: manipulation;
         transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
       }
-      .nj-grade-card .nj-g-num {
-        font-size: 11px;
+      .nj-sheet-card:active {
+        transform: scale(0.97);
+      }
+      .nj-sheet-card .nj-g-name {
+        font-size: 14px;
+        font-weight: 900;
+      }
+      .nj-sheet-card .nj-g-badge {
+        font-size: 11.5px;
         font-weight: 800;
-        padding: 1px 7px;
+        padding: 2px 8px;
         border-radius: 999px;
         background: rgba(15, 23, 42, 0.06);
-      }
-      .nj-grade-card .nj-g-name {
-        font-size: 12.5px;
-        font-weight: 900;
-        line-height: 1.2;
-      }
-      .nj-grade-card.is-active {
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
       }
     `;
     document.head.appendChild(style);
   }
 
-  function syncCardsUI() {
+  function syncJourneyText(info) {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue || "";
+      if (val.includes("رحلة الصف") && val.includes("المنهاج السوري")) {
+        node.nodeValue = `رحلة ${info.label} — المنهاج السوري`;
+      }
+    }
+  }
+
+  function syncUI() {
     const info = window.njGetGradeInfo(currentGrade);
-    const statusEl = document.getElementById("njCompactStatus");
-    const expandedEl = document.getElementById("njGradesExpanded");
-    const toggleBtn = document.getElementById("njToggleGridBtn");
-
-    if (statusEl) {
-      statusEl.textContent = `🎓 ${info.label}`;
-      statusEl.style.color = info.accent;
-      statusEl.style.backgroundColor = info.soft;
-      statusEl.style.borderColor = info.accent;
+    const fab = document.getElementById("njFloatingGradeBtn");
+    if (fab) {
+      fab.innerHTML = `<span>🎓</span><span>${info.label}</span><span style="font-size:11px;opacity:0.75">▾</span>`;
+      fab.style.borderColor = info.accent;
+      fab.style.color = info.accent;
     }
 
-    if (expandedEl) {
-      expandedEl.hidden = isCollapsed;
-    }
-
-    if (toggleBtn) {
-      toggleBtn.textContent = isCollapsed ? "تغيير الصف" : "إغلاق";
-    }
-
-    document.querySelectorAll(".nj-grade-card").forEach((card) => {
+    document.querySelectorAll(".nj-sheet-card").forEach((card) => {
       const gNum = parseInt(card.dataset.grade || "1", 10);
       const gInfo = window.njGetGradeInfo(gNum);
       const active = gNum === currentGrade;
-      card.classList.toggle("is-active", active);
-      card.setAttribute("aria-pressed", active ? "true" : "false");
       card.style.borderColor = active ? gInfo.accent : "#e2e8f0";
       card.style.backgroundColor = active ? gInfo.soft : "#f8fafc";
       card.style.color = active ? gInfo.accent : "#1e293b";
     });
+
+    syncJourneyText(info);
+  }
+
+  function openSheet() {
+    const backdrop = document.getElementById("njGradeBackdrop");
+    if (backdrop) backdrop.classList.add("is-open");
+  }
+
+  function closeSheet() {
+    const backdrop = document.getElementById("njGradeBackdrop");
+    if (backdrop) backdrop.classList.remove("is-open");
   }
 
   function selectGrade(gradeNum) {
     if (gradeNum < 1 || gradeNum > 6) return;
     currentGrade = gradeNum;
-    isCollapsed = true;
     window.NJ_ACTIVE_GRADE = currentGrade;
     try {
       localStorage.setItem(STORAGE_KEY, String(currentGrade));
     } catch (_) {}
-    syncCardsUI();
+
+    syncUI();
+    closeSheet();
 
     window.dispatchEvent(
       new CustomEvent("nj:grade-change", {
@@ -181,71 +220,59 @@
     );
   }
 
-  function mountGradesBar() {
-    if (document.getElementById("njGradesBarWrap")) {
-      syncCardsUI();
-      return;
+  function mountUI() {
+    if (!document.getElementById("njFloatingGradeBtn")) {
+      const fab = document.createElement("button");
+      fab.id = "njFloatingGradeBtn";
+      fab.type = "button";
+      fab.setAttribute("aria-label", "تغيير الصف الدراسي");
+      fab.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openSheet();
+      });
+      document.body.appendChild(fab);
     }
 
-    const wrap = document.createElement("section");
-    wrap.id = "njGradesBarWrap";
-    wrap.setAttribute("aria-label", "اختيار الصف الدراسي");
-    wrap.innerHTML = `
-      <div class="nj-compact-bar">
-        <span id="njCompactStatus" class="nj-compact-status">🎓 الصف الأول</span>
-        <button type="button" id="njToggleGridBtn" class="nj-toggle-grid-btn">تغيير الصف</button>
-      </div>
-      <div id="njGradesExpanded" class="nj-grades-expanded" hidden>
-        <div id="njGradesGrid" class="nj-grades-grid"></div>
-      </div>
-    `;
+    if (!document.getElementById("njGradeBackdrop")) {
+      const backdrop = document.createElement("div");
+      backdrop.id = "njGradeBackdrop";
+      backdrop.innerHTML = `
+        <div class="nj-grade-sheet" role="dialog" aria-modal="true" aria-label="اختر الصف الدراسي">
+          <div class="nj-sheet-header">
+            <h3 class="nj-sheet-title">🎓 اختر الصف الدراسي</h3>
+            <button type="button" class="nj-sheet-close" id="njSheetCloseBtn" aria-label="إغلاق">×</button>
+          </div>
+          <div class="nj-sheet-grid" id="njSheetGrid"></div>
+        </div>
+      `;
 
-    wrap.querySelector("#njToggleGridBtn").addEventListener("click", () => {
-      isCollapsed = !isCollapsed;
-      syncCardsUI();
-    });
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeSheet();
+      });
 
-    const grid = wrap.querySelector("#njGradesGrid");
-    GRADES.forEach((g) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "nj-grade-card";
-      btn.dataset.grade = String(g.grade);
-      btn.innerHTML = `<span class="nj-g-num">${g.badge}</span><span class="nj-g-name">${g.label}</span>`;
-      btn.addEventListener("click", () => selectGrade(g.grade));
-      grid.appendChild(btn);
-    });
+      backdrop.querySelector("#njSheetCloseBtn").addEventListener("click", closeSheet);
 
-    const lockScreen = document.getElementById("lockScreen");
-    const candidates = Array.from(document.querySelectorAll("main, .container, .app-shell, body > div"));
-    const host = candidates.find((el) => {
-      if (!el || el === lockScreen) return false;
-      if (lockScreen && lockScreen.contains(el)) return false;
-      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : { height: 0 };
-      return rect.height > 80 || el.tagName === "MAIN";
-    });
+      const grid = backdrop.querySelector("#njSheetGrid");
+      GRADES.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nj-sheet-card";
+        btn.dataset.grade = String(g.grade);
+        btn.innerHTML = `<span class="nj-g-name">${g.label}</span><span class="nj-g-badge">${g.badge}</span>`;
+        btn.addEventListener("click", () => selectGrade(g.grade));
+        grid.appendChild(btn);
+      });
 
-    if (host) {
-      host.insertBefore(wrap, host.firstChild);
-    } else if (document.body) {
-      document.body.insertBefore(wrap, document.body.firstChild);
+      document.body.appendChild(backdrop);
     }
 
-    syncCardsUI();
+    syncUI();
   }
 
   function init() {
-    injectGradeStyles();
-    mountGradesBar();
-
-    const observer = new MutationObserver(() => {
-      if (!document.getElementById("njGradesBarWrap")) {
-        mountGradesBar();
-      }
-    });
-    if (document.body) {
-      observer.observe(document.body, { childList: true, subtree: false });
-    }
+    injectStyles();
+    mountUI();
   }
 
   if (document.readyState === "loading") {

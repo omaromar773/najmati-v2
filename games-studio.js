@@ -280,38 +280,68 @@
   let levelCompletedShown = false;
   let audioCtx = null;
 
-  function ensureCelebrationStyle() {
-    if (document.getElementById("njNajmonClapStyle")) return;
+  function ensureNajmonStyles() {
+    if (document.getElementById("njNajmonClapStyles")) return;
     const style = document.createElement("style");
-    style.id = "njNajmonClapStyle";
+    style.id = "njNajmonClapStyles";
     style.textContent = `
-      @keyframes njNajmonClapAnim {
-        0%, 100% { transform: scale(1) rotate(0deg); }
-        25% { transform: scale(1.18) rotate(-8deg); }
-        50% { transform: scale(1.24) rotate(8deg); }
-        75% { transform: scale(1.15) rotate(-5deg); }
+      @keyframes njClapBounce {
+        0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+        20% { transform: translateY(-7px) scale(1.14) rotate(-8deg); }
+        40% { transform: translateY(-2px) scale(1.18) rotate(8deg); }
+        60% { transform: translateY(-8px) scale(1.15) rotate(-6deg); }
+        80% { transform: translateY(-2px) scale(1.12) rotate(6deg); }
       }
-      .nj-najmon-clapping {
-        animation: njNajmonClapAnim 0.45s ease-in-out infinite;
+      @keyframes njSparklePulse {
+        0%, 100% { opacity: 0.45; transform: scale(0.9); }
+        50% { opacity: 1; transform: scale(1.2); }
+      }
+      .nj-najmon-clapping-avatar {
+        animation: njClapBounce 0.55s ease-in-out infinite;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nj-najmon-sparkle {
+        animation: njSparklePulse 0.7s ease-in-out infinite;
+        display: inline-block;
       }
     `;
     document.head.appendChild(style);
   }
 
-  function setNajmonClapping(active) {
+  function setNajmonCheerState() {
+    const box = document.getElementById("njNajmonCheerBox");
     const avatar = document.getElementById("njNajmonAvatar");
-    const statusText = document.getElementById("njNajmonStatus");
-    if (!avatar || !statusText) return;
+    const text = document.getElementById("njNajmonText");
+    const sparkle = document.getElementById("njNajmonSparkle");
+    if (!box || !avatar || !text || !sparkle) return;
 
-    if (active) {
-      avatar.textContent = "👏🌟";
-      avatar.classList.add("nj-najmon-clapping");
-      statusText.textContent = "نجمون يصفّق لك بحماس!";
-    } else {
-      avatar.textContent = "⭐";
-      avatar.classList.remove("nj-najmon-clapping");
-      statusText.textContent = "نجمون يشجعك";
-    }
+    box.style.background = "#fdf4ff";
+    box.style.borderColor = "#f5d0fe";
+    avatar.className = "";
+    avatar.textContent = "⭐";
+    text.textContent = "نجمون يشجعك: لوّن كل الخانات المطابقة!";
+    text.style.color = "#86198f";
+    sparkle.className = "";
+    sparkle.textContent = "✨";
+  }
+
+  function triggerNajmonClap() {
+    const box = document.getElementById("njNajmonCheerBox");
+    const avatar = document.getElementById("njNajmonAvatar");
+    const text = document.getElementById("njNajmonText");
+    const sparkle = document.getElementById("njNajmonSparkle");
+    if (!box || !avatar || !text || !sparkle) return;
+
+    box.style.background = "#fef9c3";
+    box.style.borderColor = "#facc15";
+    avatar.className = "nj-najmon-clapping-avatar";
+    avatar.textContent = "👏🌟";
+    text.textContent = "نجمون يصفّق لك بحماس! رائع جداً!";
+    text.style.color = "#854d0e";
+    sparkle.className = "nj-najmon-sparkle";
+    sparkle.textContent = "🎉👏";
   }
 
   function getActiveStage() {
@@ -430,8 +460,8 @@
   function resetCurrentStage() {
     coloredCells = {};
     levelCompletedShown = false;
-    setNajmonClapping(false);
     hideCompleteBanner();
+    setNajmonCheerState();
     renderLevelBadge();
     renderPalette();
     renderBoard();
@@ -440,8 +470,8 @@
   function goToNextStage() {
     coloredCells = {};
     levelCompletedShown = false;
-    setNajmonClapping(false);
     hideCompleteBanner();
+    setNajmonCheerState();
 
     const currentLevel = LEVELS[currentLevelIndex] || LEVELS[0];
     if (currentLevel.isMultiPartLevel && currentPartIndex < currentLevel.parts.length - 1) {
@@ -475,8 +505,6 @@
     const nextBtn = document.getElementById("njNextLevelBtn");
     if (!banner || !titleEl || !nextBtn) return;
 
-    setNajmonClapping(true);
-
     const stage = getActiveStage();
     const isFinalEnd =
       currentLevelIndex >= LEVELS.length - 1 && stage.isLastPartOfLevel;
@@ -503,7 +531,7 @@
   }
 
   function ensureGameModal() {
-    ensureCelebrationStyle();
+    ensureNajmonStyles();
     if (document.getElementById("njShapeGameModal")) return;
 
     const modal = document.createElement("div");
@@ -529,9 +557,12 @@
           <button id="njGameCloseBtn" type="button" style="background:#ffe4e6;color:#9f1239;border:none;border-radius:10px;width:32px;height:32px;font-weight:900;cursor:pointer;flex-shrink:0;">✕</button>
         </div>
 
-        <div style="display:flex;align-items:center;gap:8px;background:#fdf2f8;border:1.5px solid #f9a8d4;border-radius:14px;padding:6px 10px;margin-bottom:10px;">
-          <span id="njNajmonAvatar" style="font-size:24px;line-height:1;display:inline-block;">⭐</span>
-          <span id="njNajmonStatus" style="font-size:12px;font-weight:800;color:#9d174d;">نجمون يشجعك</span>
+        <div id="njNajmonCheerBox" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fdf4ff;border:1.5px solid #f5d0fe;border-radius:14px;padding:8px 11px;margin-bottom:10px;transition:all 0.25s ease;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="njNajmonAvatar" style="font-size:22px;line-height:1;">⭐</span>
+            <span id="njNajmonText" style="font-size:12.5px;font-weight:900;color:#86198f;">نجمون يشجعك: لوّن كل الخانات المطابقة!</span>
+          </div>
+          <span id="njNajmonSparkle" style="font-size:15px;line-height:1;">✨</span>
         </div>
 
         <p style="margin:0 0 10px;font-size:12.5px;color:#475569;font-weight:700;">اختر العنصر ولونه من الأعلى، ثم اضغط على المطابق له في اللوحة:</p>
@@ -568,7 +599,7 @@
     });
 
     syncSelectedKeyForStage();
-    setNajmonClapping(false);
+    setNajmonCheerState();
     renderLevelBadge();
     renderPalette();
     renderBoard();
@@ -643,6 +674,7 @@
 
     if (totalCount > 0 && doneCount === totalCount && !levelCompletedShown) {
       levelCompletedShown = true;
+      triggerNajmonClap();
       playLevelCompleteFanfare();
       showCompleteBanner();
     }
@@ -674,13 +706,11 @@
   function findTargetSlot() {
     const allEls = Array.from(document.querySelectorAll("button, a, div, span"));
     const smartInventor = allEls.find(function (el) {
-      if (el.id === "njShapeGameChip") return false;
       const t = normalizeArabic(el.textContent);
       return t.includes("المخترع الذكي") && el.offsetParent !== null && t.length < 45;
     });
 
     const studyTen = allEls.find(function (el) {
-      if (el.id === "njShapeGameChip") return false;
       const t = normalizeArabic(el.textContent);
       return (t.includes("مذاكرة من 10") || t.includes("مذاكرة من ١٠")) && el.offsetParent !== null && t.length < 45;
     });
@@ -689,8 +719,6 @@
   }
 
   function placeGameButton() {
-    if (!document.body) return;
-
     let btn = document.getElementById("njShapeGameChip");
     if (!btn) {
       btn = document.createElement("button");
@@ -752,37 +780,30 @@
       return;
     }
 
-    btn.style.cssText = [
-      "position:fixed",
-      "bottom:84px",
-      "left:14px",
-      "z-index:10020",
-      "display:inline-flex",
-      "align-items:center",
-      "justify-content:center",
-      "background:#ec4899",
-      "color:#ffffff",
-      "border:2px solid #ffffff",
-      "border-radius:14px",
-      "padding:8px 12px",
-      "font-size:12.5px",
-      "font-weight:900",
-      "box-shadow:0 6px 16px rgba(236,72,153,0.35)",
-      "cursor:pointer"
-    ].join(";");
-
-    if (btn.parentElement !== document.body) {
+    if (!btn.parentElement) {
+      btn.style.cssText = [
+        "position:fixed",
+        "bottom:84px",
+        "left:14px",
+        "z-index:840",
+        "background:#ec4899",
+        "color:#ffffff",
+        "border:2px solid #ffffff",
+        "border-radius:14px",
+        "padding:8px 12px",
+        "font-size:12.5px",
+        "font-weight:900",
+        "cursor:pointer"
+      ].join(";");
       document.body.appendChild(btn);
     }
   }
 
   function init() {
     placeGameButton();
-    const observer = new MutationObserver(function () {
-      placeGameButton();
-    });
+    const observer = new MutationObserver(placeGameButton);
     observer.observe(document.body, { childList: true, subtree: true });
-    setTimeout(placeGameButton, 500);
+    setTimeout(placeGameButton, 600);
     setTimeout(placeGameButton, 1500);
   }
 

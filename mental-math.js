@@ -273,4 +273,238 @@
       if (Math.random() < 0.5) {
         const a = rand(11, 85); ans = a + 10; text = `${a} + 10 = ?`;
       } else {
-        const a = rand(21,
+        const a = rand(21, 95); ans = a - 10; text = `${a} - 10 = ?`;
+      }
+    } else if (lv === 9) {
+      maxVal = 99;
+      if (Math.random() < 0.5) {
+        const a1 = rand(1, 4), a0 = rand(1, 5), b1 = rand(1, 4), b0 = rand(1, 9 - a0);
+        const a = a1 * 10 + a0, b = b1 * 10 + b0;
+        ans = a + b; text = `${a} + ${b} = ?`;
+      } else {
+        const a1 = rand(3, 8), a0 = rand(3, 9), b1 = rand(1, a1 - 1), b0 = rand(1, a0 - 1);
+        const a = a1 * 10 + a0, b = b1 * 10 + b0;
+        ans = a - b; text = `${a} - ${b} = ?`;
+      }
+    } else if (lv === 10) {
+      const a = rand(2, 11), b = rand(2, 9);
+      ans = a; text = `? + ${b} = ${a + b}`;
+    } else {
+      const a = rand(2, 9), b = rand(2, 8), c = rand(1, Math.min(7, a + b - 1));
+      ans = a + b - c; text = `${a} + ${b} - ${c} = ?`;
+    }
+
+    const choices = new Set([ans]);
+    while (choices.size < 3) {
+      const d = rand(-3, 3) * step;
+      const w = ans + (d === 0 ? 2 * step : d);
+      if (w >= 0 && w <= maxVal) choices.add(w);
+    }
+    return { text, ans, choices: Array.from(choices).sort(() => Math.random() - 0.5) };
+  }
+
+  function renderMenu() {
+    stopTimer();
+    const body = document.getElementById("njMmBody");
+    if (!body) return;
+    const starsMap = loadStars();
+    const totalStars = Object.values(starsMap).reduce((s, v) => s + v, 0);
+    const child = getChildName();
+
+    let html = `<div class="nj-mm-summary">⭐ أهلاً يا ${child}! نجومك في الأكاديمية: ${totalStars} / 36</div>`;
+    STAGES.forEach((st) => {
+      html += `<div class="nj-mm-stage-title" style="color:${st.color}">${st.name}</div>`;
+      st.levels.forEach((lv) => {
+        const earned = starsMap[lv.id] || 0;
+        const starIcons = "⭐".repeat(earned) + "☆".repeat(3 - earned);
+        html += `
+          <button type="button" class="nj-mm-level-btn" data-lv="${lv.id}" style="border-color:${st.color};background:${st.soft};">
+            <span>${lv.icon} ${lv.id}. ${lv.title}</span>
+            <span style="font-size:12px;">${starIcons}</span>
+          </button>`;
+      });
+    });
+
+    body.innerHTML = html;
+    body.querySelectorAll(".nj-mm-level-btn").forEach((btn) => {
+      btn.addEventListener("click", () => startLevel(parseInt(btn.dataset.lv, 10)));
+    });
+  }
+
+  function startLevel(levelId) {
+    stopTimer();
+    const isBlitz = levelId === 12;
+    state = { level: levelId, qIndex: 0, total: isBlitz ? 999 : 10, score: 0, streak: 0, answer: 0, locked: false, timeLeft: 60 };
+    if (isBlitz) {
+      timerId = setInterval(() => {
+        state.timeLeft--;
+        const tEl = document.getElementById("njMmTimer");
+        if (tEl) tEl.textContent = `⏱️ ${state.timeLeft} ث`;
+        if (state.timeLeft <= 0) { stopTimer(); renderResult(); }
+      }, 1000);
+    }
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    if (state.level !== 12 && state.qIndex >= state.total) { renderResult(); return; }
+    state.locked = false;
+    const q = generateQuestion(state.level);
+    state.answer = q.ans;
+    const child = getChildName();
+    const counterText = state.level === 12 ? `<span id="njMmTimer">⏱️ ${state.timeLeft} ث</span>` : `<span>السؤال: ${state.qIndex + 1} / ${state.total}</span>`;
+
+    const body = document.getElementById("njMmBody");
+    body.innerHTML = `
+      <div class="nj-mm-stats">
+        ${counterText}
+        <span>⭐ ${state.score}</span>
+        <span>🔥 ${state.streak}</span>
+      </div>
+      <div class="nj-najmoon-bar" id="njNajmoonBar">
+        <div class="nj-najmoon-avatar" id="njNajmoonAvatar">🌟</div>
+        <div class="nj-najmoon-speech" id="njNajmoonSpeech">يلا يا ${child}، فكّر بسرعة واختر الإجابة الصحيحة!</div>
+      </div>
+      <div class="nj-mm-question">${q.text}</div>
+      <div class="nj-mm-choices">
+        ${q.choices.map((c) => `<button type="button" class="nj-mm-choice" data-val="${c}">${c}</button>`).join("")}
+      </div>
+      <button type="button" id="njMmBackBtn" class="nj-mm-action" style="background:#f1f5f9;color:#475569;margin-top:8px;">العودة للمستويات</button>
+    `;
+
+    body.querySelectorAll(".nj-mm-choice").forEach((btn) => {
+      btn.addEventListener("click", () => handleChoice(btn, parseInt(btn.dataset.val, 10)));
+    });
+    document.getElementById("njMmBackBtn").addEventListener("click", renderMenu);
+  }
+
+  function handleChoice(btn, val) {
+    if (state.locked) return;
+    state.locked = true;
+    const child = getChildName();
+    const avatar = document.getElementById("njNajmoonAvatar");
+    const speech = document.getElementById("njNajmoonSpeech");
+    const box = document.querySelector("#njMentalModal .nj-mm-box");
+
+    if (val === state.answer) {
+      state.score++;
+      state.streak++;
+      btn.classList.add("is-correct");
+      const cheers = [
+        `رائع يا بطل! أحسنت يا ${child}! 👏`,
+        `أحسنت يا جميل! إجابة ذكية يا ${child}! 🌟`,
+        `ممتاز يا عبقري! نجمون يصفق لك يا ${child}! 👏`,
+        `برافو يا ${child}! سريع وذكي جداً! 🎉`
+      ];
+      const msg = cheers[rand(0, cheers.length - 1)];
+      if (avatar) { avatar.textContent = "👏🌟"; avatar.classList.add("is-happy"); }
+      if (speech) { speech.style.color = "#15803d"; speech.textContent = msg; }
+      playClapAndChime();
+      spawnConfetti(box);
+      speakArabic(msg.replace(/[👏🌟🎉]/g, ""));
+    } else {
+      state.streak = 0;
+      btn.classList.add("is-wrong");
+      document.querySelectorAll(".nj-mm-choice").forEach((b) => {
+        if (parseInt(b.dataset.val, 10) === state.answer) b.classList.add("is-correct");
+      });
+      const gentle = `لا بأس يا ${child}، الإجابة الصحيحة هي ${state.answer}. أنت بطل وستنجح في السؤال التالي!`;
+      if (avatar) avatar.textContent = "🤗⭐";
+      if (speech) { speech.style.color = "#dc2626"; speech.textContent = gentle; }
+      speakArabic(`الإجابة هي ${state.answer}، حاول مرة أخرى يا ${child}`);
+    }
+
+    state.qIndex++;
+    setTimeout(nextQuestion, state.level === 12 ? 700 : 1400);
+  }
+
+  function renderResult() {
+    stopTimer();
+    const child = getChildName();
+    const isBlitz = state.level === 12;
+    const earned = isBlitz
+      ? (state.score >= 12 ? 3 : state.score >= 7 ? 2 : state.score >= 3 ? 1 : 0)
+      : (state.score >= 9 ? 3 : state.score >= 6 ? 2 : state.score >= 3 ? 1 : 0);
+    saveStars(state.level, earned);
+
+    const box = document.querySelector("#njMentalModal .nj-mm-box");
+    const body = document.getElementById("njMmBody");
+    const msg = earned === 3 ? `عبقري الحساب الذهني يا ${child}! 🏆` : earned === 2 ? `أداء ممتاز يا جميل يا ${child}! 🌟` : `بداية رائعة يا بطل يا ${child}! 💪`;
+    const scoreLine = isBlitz ? `أجبت ${state.score} إجابة صحيحة في 60 ثانية!` : `نتيجتك: ${state.score} من ${state.total}`;
+
+    body.innerHTML = `
+      <div style="font-size:48px;margin:6px 0;">👏🌟🎉</div>
+      <h4 style="margin:0 0 6px;font-size:19px;color:#0f172a;">${msg}</h4>
+      <p style="margin:0 0 14px;font-size:15.5px;font-weight:900;color:#4f46e5;">${scoreLine}</p>
+      <button type="button" id="njMmRetryBtn" class="nj-mm-action">العب المستوى مرة أخرى 🔄</button>
+      <button type="button" id="njMmLevelsBtn" class="nj-mm-action" style="background:#f1f5f9;color:#1e293b;">خريطة الـ 12 مستوى 🗺️</button>
+    `;
+    playClapAndChime();
+    spawnConfetti(box);
+    speakArabic(`أحسنت يا ${child}! ${msg.replace(/[🏆🌟💪]/g, "")}`);
+
+    document.getElementById("njMmRetryBtn").addEventListener("click", () => startLevel(state.level));
+    document.getElementById("njMmLevelsBtn").addEventListener("click", renderMenu);
+  }
+
+  function openModal() {
+    const opts = document.getElementById("njOptionsBackdrop");
+    if (opts) opts.classList.remove("is-open");
+    const modal = document.getElementById("njMentalModal");
+    if (modal) { renderMenu(); modal.classList.add("is-open"); }
+  }
+
+  function closeModal() {
+    stopTimer();
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
+    const modal = document.getElementById("njMentalModal");
+    if (modal) modal.classList.remove("is-open");
+  }
+
+  function mountModal() {
+    if (document.getElementById("njMentalModal")) return;
+    const modal = document.createElement("div");
+    modal.id = "njMentalModal";
+    modal.innerHTML = `
+      <div class="nj-mm-box" role="dialog" aria-modal="true" aria-label="أكاديمية الحساب الذهني">
+        <div class="nj-mm-top">
+          <h3 class="nj-mm-title">🧠 أكاديمية الحساب الذهني</h3>
+          <button type="button" class="nj-mm-close" id="njMmCloseBtn" aria-label="إغلاق">×</button>
+        </div>
+        <div id="njMmBody"></div>
+      </div>
+    `;
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    modal.querySelector("#njMmCloseBtn").addEventListener("click", closeModal);
+    document.body.appendChild(modal);
+  }
+
+  function attachToOptionsMenu() {
+    const sheet = document.querySelector("#njOptionsBackdrop .nj-options-sheet");
+    if (!sheet || document.getElementById("njMentalMathLaunchBtn")) return;
+    const header = sheet.querySelector(".nj-sheet-header");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "njMentalMathLaunchBtn";
+    btn.innerHTML = `<span>🧠 أكاديمية الحساب الذهني (12 مستوى)</span><span style="font-size:12px;">ابدأ ◀</span>`;
+    btn.addEventListener("click", openModal);
+    if (header && header.nextSibling) sheet.insertBefore(btn, header.nextSibling);
+    else sheet.appendChild(btn);
+  }
+
+  function init() {
+    injectStyles();
+    mountModal();
+    attachToOptionsMenu();
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      attachToOptionsMenu();
+      if (document.getElementById("njMentalMathLaunchBtn") || tries >= 12) clearInterval(timer);
+    }, 500);
+  }
+
+  window.njOpenMentalMath = openModal;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

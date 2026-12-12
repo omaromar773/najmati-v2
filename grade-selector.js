@@ -1,4 +1,4 @@
-/* grade-selector.js - Lightweight 6-grade selector bar for Najmati platform */
+/* grade-selector.js - Compact collapsible 6-grade bar for Najmati platform */
 (function () {
   if (window.__njGradeSelectorLoaded) return;
   window.__njGradeSelectorLoaded = true;
@@ -23,6 +23,7 @@
   }
 
   let currentGrade = readSavedGrade();
+  let isCollapsed = true;
   window.NJ_ACTIVE_GRADE = currentGrade;
 
   window.njGetGradeInfo = function (gradeNum) {
@@ -38,57 +39,62 @@
       #njGradesBarWrap {
         width: 100%;
         max-width: 960px;
-        margin: 12px auto 14px;
-        padding: 12px 14px;
+        margin: 8px auto 10px;
+        padding: 8px 12px;
         box-sizing: border-box;
         background: #ffffff;
-        border: 2px solid #e2e8f0;
-        border-radius: 22px;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        border: 1.5px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
         direction: rtl;
         font-family: "Cairo", "Tajawal", system-ui, sans-serif;
         position: relative;
         z-index: 2;
       }
-      .nj-grades-header {
+      .nj-compact-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 10px;
+        min-height: 34px;
       }
-      .nj-grades-title {
-        margin: 0;
-        font-size: 14.5px;
-        font-weight: 900;
-        color: #1e293b;
-        display: flex;
+      .nj-compact-status {
+        display: inline-flex;
         align-items: center;
         gap: 6px;
-      }
-      .nj-grades-active-pill {
-        font-size: 12.5px;
-        font-weight: 800;
-        padding: 4px 12px;
+        font-size: 13px;
+        font-weight: 900;
+        padding: 4px 10px;
         border-radius: 999px;
         border: 1.5px solid currentColor;
-        background: #fdf2f8;
-        color: #be185d;
+      }
+      .nj-toggle-grid-btn {
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .nj-grades-expanded {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed #e2e8f0;
+      }
+      .nj-grades-expanded[hidden] {
+        display: none;
       }
       .nj-grades-grid {
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 8px;
+        gap: 6px;
       }
       @media (max-width: 720px) {
         .nj-grades-grid {
           grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-      }
-      @media (max-width: 400px) {
-        .nj-grades-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
       .nj-grade-card {
@@ -96,34 +102,30 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        padding: 10px 8px;
-        border-radius: 16px;
-        border: 2px solid #e2e8f0;
+        gap: 3px;
+        padding: 8px 6px;
+        border-radius: 14px;
+        border: 1.5px solid #e2e8f0;
         background: #f8fafc;
         color: #1e293b;
         font-family: inherit;
         cursor: pointer;
-        transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
-      }
-      .nj-grade-card:hover {
-        transform: translateY(-2px);
+        transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
       }
       .nj-grade-card .nj-g-num {
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 800;
-        padding: 2px 8px;
+        padding: 1px 7px;
         border-radius: 999px;
         background: rgba(15, 23, 42, 0.06);
       }
       .nj-grade-card .nj-g-name {
-        font-size: 13.5px;
+        font-size: 12.5px;
         font-weight: 900;
-        line-height: 1.25;
+        line-height: 1.2;
       }
       .nj-grade-card.is-active {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
       }
     `;
     document.head.appendChild(style);
@@ -131,12 +133,23 @@
 
   function syncCardsUI() {
     const info = window.njGetGradeInfo(currentGrade);
-    const pill = document.getElementById("njGradesActivePill");
-    if (pill) {
-      pill.textContent = `المحدد الآن: ${info.label}`;
-      pill.style.color = info.accent;
-      pill.style.backgroundColor = info.soft;
-      pill.style.borderColor = info.accent;
+    const statusEl = document.getElementById("njCompactStatus");
+    const expandedEl = document.getElementById("njGradesExpanded");
+    const toggleBtn = document.getElementById("njToggleGridBtn");
+
+    if (statusEl) {
+      statusEl.textContent = `🎓 ${info.label}`;
+      statusEl.style.color = info.accent;
+      statusEl.style.backgroundColor = info.soft;
+      statusEl.style.borderColor = info.accent;
+    }
+
+    if (expandedEl) {
+      expandedEl.hidden = isCollapsed;
+    }
+
+    if (toggleBtn) {
+      toggleBtn.textContent = isCollapsed ? "تغيير الصف" : "إغلاق";
     }
 
     document.querySelectorAll(".nj-grade-card").forEach((card) => {
@@ -154,6 +167,7 @@
   function selectGrade(gradeNum) {
     if (gradeNum < 1 || gradeNum > 6) return;
     currentGrade = gradeNum;
+    isCollapsed = true;
     window.NJ_ACTIVE_GRADE = currentGrade;
     try {
       localStorage.setItem(STORAGE_KEY, String(currentGrade));
@@ -177,12 +191,19 @@
     wrap.id = "njGradesBarWrap";
     wrap.setAttribute("aria-label", "اختيار الصف الدراسي");
     wrap.innerHTML = `
-      <div class="nj-grades-header">
-        <h2 class="nj-grades-title">🎓 اختر الصف الدراسي</h2>
-        <span id="njGradesActivePill" class="nj-grades-active-pill">المحدد الآن: الصف الأول</span>
+      <div class="nj-compact-bar">
+        <span id="njCompactStatus" class="nj-compact-status">🎓 الصف الأول</span>
+        <button type="button" id="njToggleGridBtn" class="nj-toggle-grid-btn">تغيير الصف</button>
       </div>
-      <div id="njGradesGrid" class="nj-grades-grid"></div>
+      <div id="njGradesExpanded" class="nj-grades-expanded" hidden>
+        <div id="njGradesGrid" class="nj-grades-grid"></div>
+      </div>
     `;
+
+    wrap.querySelector("#njToggleGridBtn").addEventListener("click", () => {
+      isCollapsed = !isCollapsed;
+      syncCardsUI();
+    });
 
     const grid = wrap.querySelector("#njGradesGrid");
     GRADES.forEach((g) => {

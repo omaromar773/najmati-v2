@@ -1,7 +1,7 @@
-/* islamic-corner.js v1 - Little Muslim Corner for Najmati */
+/* islamic-corner.js v2 - Little Muslim Corner for Najmati */
 (function () {
-  if (window.__njIslamicV1) return;
-  window.__njIslamicV1 = true;
+  if (window.__njIslamicV2) return;
+  window.__njIslamicV2 = true;
 
   const PILLARS = [
     { i: "☝️", t: "1. الشهادتان", d: "أشهد أن لا إله إلا الله، وأن محمداً رسول الله." },
@@ -77,14 +77,14 @@
         box-shadow: 0 6px 16px rgba(15,23,42,.15);
       }
       #njIslModal {
-        position: fixed; inset: 0; z-index: 99999; background: rgba(15,23,42,.62);
-        display: none; align-items: center; justify-content: center; padding: 10px;
+        position: fixed !important; inset: 0 !important; z-index: 2147483647 !important;
+        background: rgba(15,23,42,.68); display: none;
+        align-items: center; justify-content: center; padding: 10px;
       }
-      #njIslModal.open { display: flex; }
       .nj-isl-box {
         width: 100%; max-width: 520px; max-height: 90vh; background: var(--bg, #f8fafc);
         border-radius: 22px; overflow: hidden; display: flex; flex-direction: column;
-        box-shadow: 0 20px 50px rgba(0,0,0,.3); font-family: Cairo, Tajawal, sans-serif;
+        box-shadow: 0 20px 50px rgba(0,0,0,.35); font-family: Cairo, Tajawal, sans-serif;
       }
       .nj-isl-head {
         background: linear-gradient(135deg, var(--primary, #4f46e5), var(--primary-dark, #3730a3));
@@ -110,7 +110,6 @@
       .nj-isl-card {
         background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 12px 14px;
         margin-bottom: 9px; display: flex; align-items: center; gap: 12px;
-        transition: transform .15s, border-color .15s, background .15s;
       }
       .nj-isl-card.done { border-color: #10b981; background: #ecfdf5; }
       .nj-isl-ico { font-size: 28px; flex: 0 0 auto; }
@@ -199,6 +198,11 @@
     }
   }
 
+  function closeCorner() {
+    const m = document.getElementById("njIslModal");
+    if (m) m.style.setProperty("display", "none", "important");
+  }
+
   function ensureModal() {
     if (document.getElementById("njIslModal")) return;
     const tabs = [
@@ -219,22 +223,23 @@
         <div class="nj-isl-body" id="njIslBody"></div>
       </div>`;
     document.body.appendChild(m);
-    m.onclick = (e) => { if (e.target === m) m.classList.remove("open"); };
-    document.getElementById("njIslClose").onclick = () => m.classList.remove("open");
+    m.addEventListener("click", (e) => { if (e.target === m) closeCorner(); });
+    document.getElementById("njIslClose").addEventListener("click", closeCorner);
     m.querySelectorAll(".nj-isl-tab").forEach((b) => {
-      b.onclick = () => {
+      b.addEventListener("click", () => {
         activeTab = b.dataset.t;
         m.querySelectorAll(".nj-isl-tab").forEach((x) => x.classList.toggle("on", x.dataset.t === activeTab));
         renderBody();
-      };
+      });
     });
   }
 
   function openCorner() {
     ensureModal();
-    const bd = document.getElementById("njOptionsBackdrop");
-    if (bd) bd.classList.remove("open", "show");
-    document.getElementById("njIslModal").classList.add("open");
+    const closeSheetBtn = document.querySelector("#njOptionsBackdrop .nj-sheet-header button");
+    if (closeSheetBtn) closeSheetBtn.click();
+    const m = document.getElementById("njIslModal");
+    if (m) m.style.setProperty("display", "flex", "important");
     renderBody();
   }
 
@@ -245,7 +250,11 @@
     btn.id = "njIslBtn";
     btn.type = "button";
     btn.innerHTML = `<span>🕌 ركن المسلم الصغير</span><span>👈 افتح</span>`;
-    btn.onclick = openCorner;
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openCorner();
+    });
     const themeBox = document.getElementById("njThemeBox");
     const header = sheet.querySelector(".nj-sheet-header");
     if (themeBox && themeBox.nextSibling) sheet.insertBefore(btn, themeBox.nextSibling);

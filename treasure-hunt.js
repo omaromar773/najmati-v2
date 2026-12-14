@@ -1,11 +1,11 @@
 (function () {
-  // تنظيف أي عناصر قديمة لتجنب التكرار
+  // تنظيف أي عناصر سابقة لمنع التكرار
   ['nth-modal', 'nth-treasure-bar-v3', 'nth-settings-entry', 'nth-pro-styles'].forEach(function (id) {
     var old = document.getElementById(id);
     if (old) old.remove();
   });
 
-  // 1. التنسيقات البصرية والحركات (المشي، التصفيق، الخريطة)
+  // 1. التنسيقات البصرية والحركات (الالتفاف الدائري، القفز، التصفيق، الخريطة)
   var styleEl = document.createElement('style');
   styleEl.id = 'nth-pro-styles';
   styleEl.textContent = `
@@ -88,36 +88,52 @@
     .nth-body {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 16px 24px;
+      padding: 12px 16px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
       position: relative;
       z-index: 5;
     }
-    /* شريط المفاتيح والكنوز */
+    /* شريط اسم البطل والمفاتيح والكنوز */
     .nth-status-bar {
       width: 100%;
       max-width: 440px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.09);
       border: 1px solid rgba(251, 191, 36, 0.3);
       border-radius: 16px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .nth-hero-pill {
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid #34d399;
+      color: #ecfdf5;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .nth-keys-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 14px;
+      gap: 4px;
+      font-size: 13px;
       font-weight: 800;
       color: #fef3c7;
     }
     .nth-key-slot {
-      font-size: 20px;
+      font-size: 18px;
       filter: grayscale(1) opacity(0.35);
       transition: all 0.35s ease;
     }
@@ -130,9 +146,9 @@
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -141,13 +157,13 @@
       position: relative;
       width: 100%;
       max-width: 420px;
-      height: 360px;
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(6, 78, 59, 0.45) 100%);
-      border: 2px solid rgba(251, 191, 36, 0.35);
+      height: 355px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.16) 0%, rgba(6, 78, 59, 0.48) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.38);
       border-radius: 26px;
       box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.35), 0 12px 30px rgba(0, 0, 0, 0.3);
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .nth-map-svg {
       position: absolute;
@@ -168,13 +184,13 @@
       transition: transform 0.25s ease;
     }
     .nth-node-circle {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: 25px;
       background: #1e293b;
       border: 3px solid #64748b;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
@@ -208,86 +224,105 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.08); }
     }
-    /* شخصية نجمون على الخريطة (يمشي ويصفق) */
+    /* شخصية نجمون على الخريطة (يلتف دائرياً، يقفز، يمرح، ويصفق) */
     #nth-walking-star {
       position: absolute;
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       transform: translate(-50%, -82%);
       z-index: 15;
       pointer-events: none;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+      will-change: left, top, transform;
     }
     #nth-walking-star .star-body {
       width: 100%;
       height: 100%;
-      transform-origin: center bottom;
+      transform-origin: center center;
       animation: nthIdleFloat 1.8s ease-in-out infinite;
     }
-    #nth-walking-star.is-walking .star-body {
-      animation: nthWalkWobble 0.28s ease-in-out infinite;
+    #nth-walking-star.is-acrobatic .star-body {
+      animation: nthJoySpinPlay 0.75s linear infinite;
     }
-    #nth-walking-star.is-walking .star-foot-l {
-      animation: nthFootLeft 0.28s ease-in-out infinite;
+    #nth-walking-star.is-acrobatic .star-hand-l {
+      animation: nthWaveLeft 0.22s ease-in-out infinite alternate;
+      transform-origin: 26px 56px;
+    }
+    #nth-walking-star.is-acrobatic .star-hand-r {
+      animation: nthWaveRight 0.22s ease-in-out infinite alternate;
+      transform-origin: 74px 56px;
+    }
+    #nth-walking-star.is-acrobatic .star-foot-l {
+      animation: nthKickLeft 0.22s ease-in-out infinite alternate;
       transform-origin: 42px 76px;
     }
-    #nth-walking-star.is-walking .star-foot-r {
-      animation: nthFootRight 0.28s ease-in-out infinite;
+    #nth-walking-star.is-acrobatic .star-foot-r {
+      animation: nthKickRight 0.22s ease-in-out infinite alternate;
       transform-origin: 58px 76px;
     }
     #nth-walking-star.is-clapping .star-body,
     .nth-clapping-mascot .star-body {
-      animation: nthHappyJump 0.45s ease-in-out infinite;
+      animation: nthHappyJump 0.42s ease-in-out infinite;
     }
     #nth-walking-star.is-clapping .star-hand-l,
     .nth-clapping-mascot .star-hand-l {
-      animation: nthClapLeft 0.26s ease-in-out infinite alternate;
+      animation: nthClapLeft 0.22s ease-in-out infinite alternate;
       transform-origin: 26px 56px;
     }
     #nth-walking-star.is-clapping .star-hand-r,
     .nth-clapping-mascot .star-hand-r {
-      animation: nthClapRight 0.26s ease-in-out infinite alternate;
+      animation: nthClapRight 0.22s ease-in-out infinite alternate;
       transform-origin: 74px 56px;
     }
     @keyframes nthIdleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
     }
-    @keyframes nthWalkWobble {
-      0%, 100% { transform: translateY(0) rotate(-8deg); }
-      50% { transform: translateY(-9px) rotate(8deg); }
+    @keyframes nthJoySpinPlay {
+      0% { transform: rotate(0deg) scale(1.05); }
+      50% { transform: rotate(180deg) scale(1.24); }
+      100% { transform: rotate(360deg) scale(1.05); }
     }
-    @keyframes nthFootLeft {
-      0%, 100% { transform: translateY(0) rotate(-18deg); }
-      50% { transform: translateY(-6px) rotate(18deg); }
+    @keyframes nthWaveLeft {
+      0% { transform: rotate(-15deg); }
+      100% { transform: rotate(-65deg) translateY(-6px); }
     }
-    @keyframes nthFootRight {
-      0%, 100% { transform: translateY(-6px) rotate(18deg); }
-      50% { transform: translateY(0) rotate(-18deg); }
+    @keyframes nthWaveRight {
+      0% { transform: rotate(15deg); }
+      100% { transform: rotate(65deg) translateY(-6px); }
+    }
+    @keyframes nthKickLeft {
+      0% { transform: rotate(-20deg); }
+      100% { transform: rotate(25deg) translateY(-4px); }
+    }
+    @keyframes nthKickRight {
+      0% { transform: rotate(20deg); }
+      100% { transform: rotate(-25deg) translateY(-4px); }
     }
     @keyframes nthHappyJump {
       0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-10px) scale(1.06); }
+      50% { transform: translateY(-12px) scale(1.08); }
     }
     @keyframes nthClapLeft {
       0% { transform: rotate(0deg) translateX(0); }
-      100% { transform: rotate(-38deg) translateX(13px); }
+      100% { transform: rotate(-42deg) translateX(14px); }
     }
     @keyframes nthClapRight {
       0% { transform: rotate(0deg) translateX(0); }
-      100% { transform: rotate(38deg) translateX(-13px); }
+      100% { transform: rotate(42deg) translateX(-14px); }
     }
-    .nth-footprint {
+    .nth-trail-spark {
       position: absolute;
-      font-size: 14px;
+      font-size: 16px;
       pointer-events: none;
-      z-index: 3;
-      animation: nthFootFade 1.4s forwards;
+      z-index: 6;
+      transform: translate(-50%, -50%);
+      animation: nthSparkBurst 1.1s ease-out forwards;
     }
-    @keyframes nthFootFade {
-      0% { opacity: 0.95; transform: scale(0.7); }
-      50% { opacity: 0.8; transform: scale(1.1); }
-      100% { opacity: 0; transform: scale(0.9); }
+    @keyframes nthSparkBurst {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
+      50% { opacity: 1; transform: translate(-50%, -95%) scale(1.25) rotate(180deg); }
+      100% { opacity: 0; transform: translate(-50%, -130%) scale(0.8) rotate(360deg); }
     }
     /* شريط التوجيه والزر الرئيسي */
     .nth-guide-box {
@@ -298,7 +333,7 @@
       border-radius: 18px;
       padding: 12px 14px;
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .nth-guide-text {
       font-size: 15px;
@@ -338,7 +373,7 @@
       font-weight: 800;
       padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .nth-quiz-emoji {
       font-size: 52px;
@@ -454,7 +489,7 @@
       border: 4px solid #f59e0b;
       border-radius: 28px;
       padding: 22px 20px;
-      max-width: 340px;
+      max-width: 350px;
       width: 100%;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
       animation: nthPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -464,9 +499,15 @@
       to { transform: scale(1); opacity: 1; }
     }
     .nth-clapping-mascot {
-      width: 110px;
-      height: 110px;
-      margin: 0 auto 8px;
+      width: 115px;
+      height: 115px;
+      margin: 0 auto 6px;
+    }
+    .nth-clap-hands-badge {
+      font-size: 26px;
+      letter-spacing: 4px;
+      margin-bottom: 4px;
+      animation: nthHappyJump 0.4s infinite;
     }
     .nth-clap-title {
       font-size: 22px;
@@ -477,8 +518,9 @@
     .nth-clap-sub {
       font-size: 15px;
       font-weight: 700;
-      color: #475569;
+      color: #334155;
       margin: 0;
+      line-height: 1.5;
     }
     /* غرفة الكنوز */
     .nth-treasures-grid {
@@ -503,44 +545,114 @@
   `;
   document.head.appendChild(styleEl);
 
-  // 2. رسم شخصية نجمون التفاعلية (بيدين للتصفيق وقدمين للمشي)
+  // 2. التقاط اسم الطفل تلقائياً من المنصة أو السماح بتعديله
+  function detectChildName() {
+    var savedManual = '';
+    try {
+      savedManual = localStorage.getItem('najmati_th_child_name') || '';
+    } catch (e) {}
+    if (savedManual && savedManual.trim()) return savedManual.trim();
+
+    // البحث في بيانات المنصة المخزنة في localStorage
+    try {
+      var candidateKeys = ['najmati_child_name', 'childName', 'studentName', 'userName', 'kidName', 'najmati_user', 'najmati_profile'];
+      for (var i = 0; i < candidateKeys.length; i++) {
+        var raw = localStorage.getItem(candidateKeys[i]);
+        if (!raw) continue;
+        if (raw.trim().startsWith('{')) {
+          var obj = JSON.parse(raw);
+          var n = obj.name || obj.childName || obj.studentName || obj.firstName;
+          if (n && typeof n === 'string' && n.trim().length >= 2 && n.trim().length <= 25) {
+            return n.trim();
+          }
+        } else if (raw.trim().length >= 2 && raw.trim().length <= 25) {
+          return raw.trim();
+        }
+      }
+      // مسح شامل لأي مفتاح يحتوي على كلمة name في localStorage
+      for (var k = 0; k < localStorage.length; k++) {
+        var key = localStorage.key(k);
+        if (!key || key === 'najmati_treasures_v2') continue;
+        if (/name|child|student|kid|user/i.test(key)) {
+          var val = localStorage.getItem(key);
+          if (val && !val.startsWith('{') && !val.startsWith('[') && val.trim().length >= 2 && val.trim().length <= 22) {
+            if (!/true|false|null|undefined|http|najmati/i.test(val)) {
+              return val.trim();
+            }
+          }
+        }
+      }
+    } catch (e) {}
+
+    // البحث في نص الترحيب الظاهر في الصفحة الرئيسية
+    try {
+      var bodyText = document.body ? document.body.innerText : '';
+      var match = bodyText.match(/(?:أهلاً يا|أهلا يا|مرحباً يا|مرحبا يا|البطل)\s+([\u0600-\u06FF]{2,18})/);
+      if (match && match[1] && !['نجمتي', 'صغيري', 'بطل', 'بكم'].includes(match[1])) {
+        return match[1].trim();
+      }
+    } catch (e) {}
+
+    return '';
+  }
+
+  function getHeroName() {
+    var n = detectChildName();
+    return n || 'بطل نجمتي';
+  }
+
+  function promptEditHeroName() {
+    var current = detectChildName();
+    var entered = window.prompt('اكتب اسم البطل الصغير ليشجعه نجمون بصوته:', current || '');
+    if (entered !== null) {
+      var clean = entered.trim();
+      try {
+        if (clean) {
+          localStorage.setItem('najmati_th_child_name', clean);
+        } else {
+          localStorage.removeItem('najmati_th_child_name');
+        }
+      } catch (e) {}
+      renderAll();
+      if (clean) {
+        speakPraise('أهلاً بك يا ' + clean + '! هيا نبحث معاً عن الكنز!');
+      }
+    }
+  }
+
+  // 3. رسم شخصية نجمون التفاعلية
   function getNajmounSVG() {
     return `
       <svg viewBox="0 0 100 100" width="100%" height="100%" overflow="visible">
-        <!-- القدمان للمشي -->
         <g class="star-foot-l">
-          <ellipse cx="41" cy="86" rx="7" ry="5" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
+          <ellipse cx="41" cy="86" rx="7.5" ry="5.5" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
         </g>
         <g class="star-foot-r">
-          <ellipse cx="59" cy="86" rx="7" ry="5" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
+          <ellipse cx="59" cy="86" rx="7.5" ry="5.5" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
         </g>
-        <!-- جسم النجمة -->
         <g class="star-body">
           <path d="M50 8 L62 33 L90 37 L70 56 L75 83 L50 70 L25 83 L30 56 L10 37 L38 33 Z"
                 fill="#fbbf24" stroke="#d97706" stroke-width="3.5" stroke-linejoin="round"/>
-          <!-- لمعة داخلية -->
           <path d="M50 15 L59 34 L79 37" fill="none" stroke="#fef9c3" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- العيون والابتسامة -->
           <circle cx="42" cy="46" r="4" fill="#1e293b"/>
           <circle cx="58" cy="46" r="4" fill="#1e293b"/>
           <circle cx="43.2" cy="44.8" r="1.4" fill="#ffffff"/>
           <circle cx="59.2" cy="44.8" r="1.4" fill="#ffffff"/>
-          <circle cx="35" cy="52" r="3.2" fill="#fb7185" opacity="0.65"/>
-          <circle cx="65" cy="52" r="3.2" fill="#fb7185" opacity="0.65"/>
-          <path d="M43 55 Q50 63 57 55" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-          <!-- اليدان للتصفيق -->
+          <circle cx="35" cy="52" r="3.4" fill="#fb7185" opacity="0.7"/>
+          <circle cx="65" cy="52" r="3.4" fill="#fb7185" opacity="0.7"/>
+          <path d="M42 54 Q50 64 58 54" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
           <g class="star-hand-l">
-            <circle cx="24" cy="56" r="6.5" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+            <circle cx="24" cy="56" r="7" fill="#fde047" stroke="#b45309" stroke-width="2"/>
           </g>
           <g class="star-hand-r">
-            <circle cx="76" cy="56" r="6.5" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+            <circle cx="76" cy="56" r="7" fill="#fde047" stroke="#b45309" stroke-width="2"/>
           </g>
         </g>
       </svg>
     `;
   }
 
-  // 3. المؤثرات الصوتية الذكية
+  // 4. نظام الصوت: التصفيق الحقيقي + التحفيز الصوتي بالعربية + الألحان
   var audioCtx = null;
   var state = {
     step: 0,
@@ -548,41 +660,113 @@
     stations: [],
     picked: [],
     muted: false,
-    view: 'map' // 'map' | 'puzzle' | 'treasures'
+    view: 'map'
   };
+
+  function getAudioContext() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    return audioCtx;
+  }
 
   function playTone(freq, duration, type, delay) {
     if (state.muted) return;
     try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      var now = audioCtx.currentTime + (delay || 0);
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
+      var ctx = getAudioContext();
+      if (!ctx) return;
+      var now = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
       osc.type = type || 'sine';
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.14, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + duration);
     } catch (e) {}
   }
 
+  // توليد صوت تصفيق حقيقي ومتتابع
+  function playApplauseSound(durationSec) {
+    if (state.muted) return;
+    try {
+      var ctx = getAudioContext();
+      if (!ctx) return;
+      var totalTime = durationSec || 1.7;
+      var bufferSize = Math.floor(ctx.sampleRate * 0.08);
+      var noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      var data = noiseBuffer.getChannelData(0);
+      for (var i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+
+      var clapCount = Math.floor(totalTime * 11);
+      for (var c = 0; c < clapCount; c++) {
+        var offset = (c / clapCount) * totalTime + (Math.random() * 0.04);
+        var startTime = ctx.currentTime + offset;
+
+        var src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(950 + Math.random() * 650, startTime);
+        filter.Q.setValueAtTime(1.1, startTime);
+
+        var gain = ctx.createGain();
+        var peak = 0.22 + Math.random() * 0.14;
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.linearRampToValueAtTime(peak, startTime + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.075);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        src.start(startTime);
+        src.stop(startTime + 0.08);
+      }
+    } catch (e) {}
+  }
+
+  // نطق التحفيز الصوتي بالعربية باسم الطفل
+  function speakPraise(text) {
+    if (state.muted) return;
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      var utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ar-SA';
+      utter.rate = 1.02;
+      utter.pitch = 1.25;
+      utter.volume = 1.0;
+
+      var voices = window.speechSynthesis.getVoices() || [];
+      var arVoice = voices.find(function (v) { return v.lang && v.lang.toLowerCase().startsWith('ar'); });
+      if (arVoice) utter.voice = arVoice;
+
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  }
+
   function playSuccessSound() {
+    playApplauseSound(1.65);
     playTone(523.25, 0.14, 'triangle', 0);
     playTone(659.25, 0.14, 'triangle', 0.1);
     playTone(783.99, 0.25, 'triangle', 0.2);
   }
 
-  function playWalkSound() {
-    playTone(392, 0.08, 'sine', 0.1);
-    playTone(440, 0.08, 'sine', 0.35);
-    playTone(493.88, 0.08, 'sine', 0.6);
-    playTone(523.25, 0.12, 'sine', 0.85);
-    playTone(659.25, 0.18, 'triangle', 1.15);
+  function playAcrobaticClimbSound() {
+    var notes = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    notes.forEach(function (freq, idx) {
+      playTone(freq, 0.14, 'sine', idx * 0.2);
+    });
   }
 
   function playErrorSound() {
@@ -590,13 +774,14 @@
   }
 
   function playChestFanfare() {
+    playApplauseSound(2.3);
     var notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
     notes.forEach(function (n, idx) {
       playTone(n, idx === notes.length - 1 ? 0.45 : 0.14, 'triangle', idx * 0.12);
     });
   }
 
-  // 4. نثر القصاصات الملونة داخل نافذة اللعبة
+  // 5. نثر القصاصات الملونة داخل نافذة اللعبة
   function launchModalConfetti(count) {
     var canvas = document.getElementById('nth-confetti-canvas');
     if (!canvas) return;
@@ -606,16 +791,16 @@
 
     var colors = ['#fbbf24', '#10b981', '#38bdf8', '#f43f5e', '#a855f7', '#fde047', '#ffffff'];
     var pieces = [];
-    for (var i = 0; i < (count || 80); i++) {
+    for (var i = 0; i < (count || 90); i++) {
       pieces.push({
-        x: canvas.width * (0.2 + Math.random() * 0.6),
+        x: canvas.width * (0.15 + Math.random() * 0.7),
         y: canvas.height * 0.35,
-        vx: (Math.random() - 0.5) * 14,
-        vy: -6 - Math.random() * 10,
+        vx: (Math.random() - 0.5) * 15,
+        vy: -6 - Math.random() * 11,
         size: 6 + Math.random() * 7,
         color: colors[Math.floor(Math.random() * colors.length)],
         rot: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 14
+        vRot: (Math.random() - 0.5) * 15
       });
     }
 
@@ -628,7 +813,7 @@
         var p = pieces[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.36; // جاذبية
+        p.vy += 0.36;
         p.vx *= 0.985;
         p.rot += p.vRot;
         if (p.y < canvas.height + 20) alive = true;
@@ -639,7 +824,7 @@
         ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
         ctx.restore();
       }
-      if (alive && frames < 140) {
+      if (alive && frames < 150) {
         requestAnimationFrame(tick);
       } else {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -648,7 +833,7 @@
     requestAnimationFrame(tick);
   }
 
-  // 5. بنك الأسئلة والكنوز (مناسب للصف الأول الأساسي)
+  // 6. بنك الأسئلة والكنوز
   var QUESTION_BANK = {
     letters: [
       { type: 'word', emoji: '🌙', prompt: 'رتّب الحروف لتكوين اسم الصورة:', target: ['قَـ', 'مَـ', 'ر'], pool: ['مَـ', 'ر', 'قَـ', 'بَـ'] },
@@ -687,7 +872,6 @@
     { id: 'gem', icon: '💎', name: 'جوهرة نجمتي النادرة' }
   ];
 
-  // إحداثيات المحطات على الخريطة (نسب مئوية)
   var MAP_NODES = [
     { x: 76, y: 83, icon: '🔤', label: '1. الحروف' },
     { x: 25, y: 65, icon: '🔢', label: '2. الحساب' },
@@ -728,7 +912,7 @@
     renderAll();
   }
 
-  // 6. بناء هيكل النافذة
+  // 7. بناء هيكل النافذة
   function mountModal() {
     if (document.getElementById('nth-modal')) return;
     var modal = document.createElement('div');
@@ -749,7 +933,8 @@
       <div id="nth-clap-overlay">
         <div class="nth-clap-card">
           <div class="nth-clapping-mascot">${getNajmounSVG()}</div>
-          <h4 class="nth-clap-title" id="nth-clap-title">أحسنت يا بطل! 👏</h4>
+          <div class="nth-clap-hands-badge">👏👏👏</div>
+          <h4 class="nth-clap-title" id="nth-clap-title">أحسنت يا بطل!</h4>
           <p class="nth-clap-sub" id="nth-clap-sub">نجمون يصفّق لك بحماس!</p>
         </div>
       </div>
@@ -757,16 +942,20 @@
     document.body.appendChild(modal);
 
     document.getElementById('nth-close-btn').onclick = function () {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
       modal.style.display = 'none';
     };
     document.getElementById('nth-mute-btn').onclick = function () {
       state.muted = !state.muted;
       this.textContent = state.muted ? '🔇' : '🔊';
+      if (state.muted) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
     };
   }
 
-  // 7. إظهار نافذة تصفيق نجمون ونثر القصاصات
-  function triggerClapCelebration(title, sub, confettiCount, duration, callback) {
+  // 8. إظهار نافذة تصفيق نجمون ونثر القصاصات والتحفيز الصوتي باسم الطفل
+  function triggerClapCelebration(title, sub, speechText, confettiCount, duration, callback) {
     var overlay = document.getElementById('nth-clap-overlay');
     if (!overlay) {
       if (callback) callback();
@@ -775,54 +964,93 @@
     document.getElementById('nth-clap-title').textContent = title;
     document.getElementById('nth-clap-sub').textContent = sub;
     overlay.style.display = 'flex';
-    launchModalConfetti(confettiCount || 85);
+    launchModalConfetti(confettiCount || 95);
+    if (speechText) speakPraise(speechText);
 
     setTimeout(function () {
       overlay.style.display = 'none';
       if (callback) callback();
-    }, duration || 1500);
+    }, duration || 1800);
   }
 
-  // 8. رسم آثار خطوات المشي أثناء انتقال نجمون
-  function spawnFootprints(board, fromNode, toNode) {
-    var steps = [0.25, 0.5, 0.75];
-    steps.forEach(function (t, i) {
-      setTimeout(function () {
-        if (!board || !board.isConnected) return;
-        var fp = document.createElement('span');
-        fp.className = 'nth-footprint';
-        fp.textContent = i % 2 === 0 ? '👣' : '✨';
-        fp.style.left = (fromNode.x + (toNode.x - fromNode.x) * t) + '%';
-        fp.style.top = (fromNode.y + (toNode.y - fromNode.y) * t) + '%';
-        board.appendChild(fp);
-        setTimeout(function () { fp.remove(); }, 1400);
-      }, 280 * (i + 1));
-    });
+  // 9. حركة التسلق البهلوانية المرحة (الالتفاف الدائري 360° + القفز + نثر الشرارات والقلوب)
+  function animateJoyfulClimb(starEl, boardEl, fromNode, toNode, onDone) {
+    var duration = 2000;
+    var startTime = null;
+    var sparkSymbols = ['✨', '⭐', '🎵', '💛', '🌟', '🎉'];
+    var lastSparkAt = 0;
+
+    starEl.classList.add('is-acrobatic');
+    playAcrobaticClimbSound();
+
+    function stepFrame(timestamp) {
+      if (!startTime) startTime = timestamp;
+      var elapsed = timestamp - startTime;
+      var progress = Math.min(elapsed / duration, 1);
+
+      // منحنى انسيابي للحركة مع قفزة قوسية مرحة في الهواء
+      var ease = progress < 0.5
+        ? 2 * progress * progress
+        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+      var curX = fromNode.x + (toNode.x - fromNode.x) * ease;
+      var jumpArc = Math.sin(progress * Math.PI) * 14; // ارتفاع القفزة البهلوانية
+      var curY = fromNode.y + (toNode.y - fromNode.y) * ease - jumpArc;
+
+      starEl.style.left = curX + '%';
+      starEl.style.top = curY + '%';
+
+      // نثر نجوم وقلوب وألحان خلف نجمون وهو يلتف ويمرح
+      if (boardEl && boardEl.isConnected && elapsed - lastSparkAt > 170) {
+        lastSparkAt = elapsed;
+        var sp = document.createElement('span');
+        sp.className = 'nth-trail-spark';
+        sp.textContent = sparkSymbols[Math.floor(Math.random() * sparkSymbols.length)];
+        sp.style.left = curX + '%';
+        sp.style.top = curY + '%';
+        boardEl.appendChild(sp);
+        setTimeout(function () { sp.remove(); }, 1100);
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(stepFrame);
+      } else {
+        starEl.style.left = toNode.x + '%';
+        starEl.style.top = toNode.y + '%';
+        starEl.classList.remove('is-acrobatic');
+        if (onDone) onDone();
+      }
+    }
+
+    requestAnimationFrame(stepFrame);
   }
 
-  // 9. عرض الشاشة حسب الحالة (خريطة / سؤال / غرفة الكنوز)
+  // 10. عرض الشاشة حسب الحالة
   function renderAll() {
     var body = document.getElementById('nth-body');
     if (!body) return;
     var unlocked = getUnlocked();
+    var heroName = getHeroName();
 
     var statusHTML = `
       <div class="nth-status-bar">
+        <button class="nth-hero-pill" id="nth-edit-hero" title="تغيير اسم البطل">
+          👦 ${heroName} ✏️
+        </button>
         <div class="nth-keys-row">
-          <span>المفاتيح:</span>
           ${[0, 1, 2, 3].map(function (i) {
             return `<span class="nth-key-slot ${i < state.step ? 'earned' : ''}">🗝️</span>`;
           }).join('')}
         </div>
         <button class="nth-treasures-pill" id="nth-toggle-treasures">
-          ${state.view === 'treasures' ? '🗺️ العودة للخريطة' : '🏆 كنوزي (' + unlocked.length + '/' + TREASURES.length + ')'}
+          ${state.view === 'treasures' ? '🗺️ الخريطة' : '🏆 كنوزي (' + unlocked.length + '/' + TREASURES.length + ')'}
         </button>
       </div>
     `;
 
     if (state.view === 'treasures') {
       body.innerHTML = statusHTML + `
-        <h4 style="margin:6px 0 4px; color:#fde68a; font-size:18px;">غرفة الكنوز والجوائز</h4>
+        <h4 style="margin:6px 0 4px; color:#fde68a; font-size:18px;">غرفة كنوز البطل ${heroName}</h4>
         <p style="margin:0 0 10px; font-size:13px; color:#cbd5e1;">أكمل كل مغامرة لتفتح كنزاً جديداً!</p>
         <div class="nth-treasures-grid">
           ${TREASURES.map(function (t) {
@@ -874,7 +1102,7 @@
 
       body.innerHTML = statusHTML + `
         <div class="nth-quiz-card">
-          <span class="nth-quiz-badge">المحطة ${state.step + 1} من 4</span>
+          <span class="nth-quiz-badge">تحدي ${heroName} • المحطة ${state.step + 1} من 4</span>
           <div class="nth-quiz-emoji">${st.emoji}</div>
           <div class="nth-quiz-prompt">${st.prompt}</div>
           ${puzzleInner}
@@ -887,27 +1115,27 @@
       return;
     }
 
-    // عرض الخريطة التفاعلية مع النجمة التي تمشي من مرحلة إلى أخرى
+    // عرض الخريطة التفاعلية مع النجمة التي تلتف وتقفز وتلعب أثناء التسلق
     var pointsStr = MAP_NODES.map(function (n) { return n.x + ',' + n.y; }).join(' ');
     var completedPoints = MAP_NODES.slice(0, state.step + 1).map(function (n) { return n.x + ',' + n.y; }).join(' ');
     var currentTargetNode = MAP_NODES[Math.min(state.step, 4)];
     var startWalkNode = (state.justAdvancedFrom !== null) ? MAP_NODES[state.justAdvancedFrom] : currentTargetNode;
 
     var guideText = state.step >= 4
-      ? '🎉 رائع! وصل نجمون إلى صندوق الكنز الذهبي!'
+      ? '🎉 رائع يا ' + heroName + '! وصل نجمون إلى صندوق الكنز!'
       : (state.justAdvancedFrom !== null
-          ? '🚶‍♂️ انظر! نجمون يمشي إلى المحطة التالية...'
-          : 'اضغط على المحطة المضيئة لبدء التحدي!');
+          ? '🤸‍♂️ انظر يا ' + heroName + '! نجمون يلتف ويقفز فرحاً وهو يتسلق!'
+          : 'هيا يا ' + heroName + '! اضغط على المحطة المضيئة للبدء');
 
     var actionBtnHTML = state.step >= 4
       ? `<button class="nth-primary-btn" id="nth-new-adventure">🔄 مغامرة جديدة وكنز جديد</button>`
-      : `<button class="nth-primary-btn" id="nth-start-stage">🚀 ابدأ المحطة ${state.step + 1}</button>`;
+      : `<button class="nth-primary-btn" id="nth-start-stage">🚀 ابدأ المحطة ${state.step + 1} يا ${heroName}</button>`;
 
     body.innerHTML = statusHTML + `
       <div class="nth-map-board" id="nth-map-board">
         <svg class="nth-map-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
           <polyline points="${pointsStr}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-dasharray="2.5 2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <polyline id="nth-gold-path" points="${completedPoints}" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline id="nth-gold-path" points="${completedPoints}" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
 
         ${MAP_NODES.map(function (node, idx) {
@@ -939,32 +1167,33 @@
 
     bindCommonEvents();
 
-    // تفعيل فتح المرحلة عند الضغط على الدائرة المضيئة
+    function openCurrentStagePuzzle() {
+      if (state.step < 4) {
+        state.view = 'puzzle';
+        state.picked = [];
+        renderAll();
+        speakPraise('هيا يا ' + getHeroName() + '، أرنا ذكاءك!');
+      }
+    }
+
     body.querySelectorAll('.nth-node.active').forEach(function (el) {
-      el.onclick = function () {
-        if (state.step < 4) {
-          state.view = 'puzzle';
-          state.picked = [];
-          renderAll();
-        }
-      };
+      el.onclick = openCurrentStagePuzzle;
     });
 
     var startBtn = document.getElementById('nth-start-stage');
     if (startBtn) {
-      startBtn.onclick = function () {
-        state.view = 'puzzle';
-        state.picked = [];
-        renderAll();
-      };
+      startBtn.onclick = openCurrentStagePuzzle;
     }
 
     var newAdvBtn = document.getElementById('nth-new-adventure');
     if (newAdvBtn) {
-      newAdvBtn.onclick = startNewRun;
+      newAdvBtn.onclick = function () {
+        startNewRun();
+        speakPraise('مغامرة جديدة يا ' + getHeroName() + '! هيا ننطلق!');
+      };
     }
 
-    // تنفيذ حركة مشي نجمون من المرحلة السابقة إلى المرحلة الجديدة
+    // تنفيذ حركة التسلق البهلوانية المرحة
     if (state.justAdvancedFrom !== null) {
       var fromNode = MAP_NODES[state.justAdvancedFrom];
       var toNode = MAP_NODES[Math.min(state.step, 4)];
@@ -973,29 +1202,20 @@
       state.justAdvancedFrom = null;
 
       if (starEl && fromNode && toNode) {
-        playWalkSound();
-        spawnFootprints(boardEl, fromNode, toNode);
-        setTimeout(function () {
-          starEl.classList.add('is-walking');
-          starEl.style.transition = 'left 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95), top 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95)';
-          starEl.style.left = toNode.x + '%';
-          starEl.style.top = toNode.y + '%';
-        }, 80);
-
-        setTimeout(function () {
-          starEl.classList.remove('is-walking');
+        animateJoyfulClimb(starEl, boardEl, fromNode, toNode, function () {
           starEl.classList.add('is-clapping');
-          launchModalConfetti(state.step >= 4 ? 140 : 65);
+          playApplauseSound(1.3);
+          launchModalConfetti(state.step >= 4 ? 150 : 75);
           var gTxt = document.getElementById('nth-guide-text');
           if (gTxt) {
             gTxt.textContent = state.step >= 4
-              ? '🏆 وصل نجمون إلى الكنز ويصفّق لك بحماس!'
-              : '👏 وصل نجمون إلى المحطة ' + (state.step + 1) + '! اضغط للبدء';
+              ? '🏆 وصل نجمون إلى الكنز ويصفّق لك بحماس يا ' + heroName + '!'
+              : '👏 وصل نجمون إلى المحطة ' + (state.step + 1) + '! اضغط للبدء يا ' + heroName;
           }
           setTimeout(function () {
             if (starEl) starEl.classList.remove('is-clapping');
-          }, 2200);
-        }, 1480);
+          }, 2300);
+        });
       }
     }
   }
@@ -1008,10 +1228,15 @@
         renderAll();
       };
     }
+    var editHeroBtn = document.getElementById('nth-edit-hero');
+    if (editHeroBtn) {
+      editHeroBtn.onclick = promptEditHeroName;
+    }
   }
 
   function completeStageAndWalk() {
     var prevStep = state.step;
+    var heroName = getHeroName();
     state.step += 1;
     state.justAdvancedFrom = prevStep;
     state.view = 'map';
@@ -1020,32 +1245,37 @@
       var unlocked = getUnlocked();
       var nextT = TREASURES.find(function (t) { return !unlocked.includes(t.id); });
       var rewardName = 'كنز الأبطال الذهبي 👑';
+      var rewardVoiceName = 'كنز الأبطال الذهبي';
       if (nextT) {
         unlocked.push(nextT.id);
         saveUnlocked(unlocked);
         rewardName = nextT.icon + ' ' + nextT.name;
+        rewardVoiceName = nextT.name;
       }
       playChestFanfare();
       triggerClapCelebration(
-        'مبارك يا بطل! فتحت الكنز! 🏆',
-        'حصلت على: ' + rewardName,
-        150,
-        2100,
+        'مبارك يا ' + heroName + '! فتحت الكنز! 🏆',
+        'نجمون يصفّق لك بحرارة! حصلت على: ' + rewardName,
+        'مبارك يا بطل يا ' + heroName + '! لقد فتحت صندوق الكنز وحصلت على ' + rewardVoiceName + '!',
+        160,
+        2400,
         renderAll
       );
     } else {
       playSuccessSound();
       triggerClapCelebration(
-        'أحسنت يا نجم! 👏',
-        'نجمون يصفّق لك وسيمشي الآن للمحطة التالية!',
-        85,
-        1450,
+        'أحسنت يا ' + heroName + '! 👏',
+        'نجمون يصفّق لك بحماس وسيتسلق الآن وهو يقفز ويمرح!',
+        'أحسنت يا ' + heroName + '! إجابة رائعة! هيا نتسلق للمرحلة التالية!',
+        95,
+        1850,
         renderAll
       );
     }
   }
 
   function bindPuzzleEvents(st) {
+    var heroName = getHeroName();
     var backBtn = document.getElementById('nth-back-map');
     if (backBtn) {
       backBtn.onclick = function () {
@@ -1070,19 +1300,20 @@
             if (formed === goal) {
               if (fb) {
                 fb.style.color = '#059669';
-                fb.textContent = '🗝️ كلمة صحيحة! حصلت على المفتاح!';
+                fb.textContent = '🗝️ كلمة صحيحة يا ' + heroName + '! حصلت على المفتاح!';
               }
               setTimeout(completeStageAndWalk, 450);
             } else {
               playErrorSound();
+              speakPraise('حاول مرة أخرى يا ' + heroName + '، أنت تستطيع!');
               if (fb) {
                 fb.style.color = '#dc2626';
-                fb.textContent = 'حاول مرة أخرى بترتيب الحروف يا بطل!';
+                fb.textContent = 'حاول مرة أخرى بترتيب الحروف يا ' + heroName + '!';
               }
               setTimeout(function () {
                 state.picked = [];
                 renderAll();
-              }, 850);
+              }, 900);
             }
           } else {
             renderAll();
@@ -1105,15 +1336,16 @@
             this.classList.add('correct');
             if (fb) {
               fb.style.color = '#059669';
-              fb.textContent = '🗝️ رائع! حصلت على المفتاح الذهبي!';
+              fb.textContent = '🗝️ رائع يا ' + heroName + '! حصلت على المفتاح الذهبي!';
             }
             setTimeout(completeStageAndWalk, 450);
           } else {
             this.classList.add('wrong');
             playErrorSound();
+            speakPraise('إجابة قريبة يا ' + heroName + '، جرب خياراً آخر!');
             if (fb) {
               fb.style.color = '#dc2626';
-              fb.textContent = 'إجابة قريبة! جرّب خياراً آخر.';
+              fb.textContent = 'إجابة قريبة يا ' + heroName + '! جرّب خياراً آخر.';
             }
           }
         };
@@ -1121,7 +1353,7 @@
     }
   }
 
-  // 10. إغلاق لوحة الخيارات المتاحة تلقائياً عند فتح البحث عن الكنز
+  // 11. إغلاق لوحة الخيارات المتاحة تلقائياً عند فتح البحث عن الكنز
   function closeOptionsPanelAutomatically() {
     var buttons = document.querySelectorAll('button, [role="button"], span, div');
     for (var i = 0; i < buttons.length; i++) {
@@ -1151,14 +1383,16 @@
     } else {
       renderAll();
     }
+    speakPraise('أهلاً بك يا ' + getHeroName() + ' في مغامرة البحث عن الكنز!');
   };
 
   window.closeTreasureHunt = function () {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
     var modal = document.getElementById('nth-modal');
     if (modal) modal.style.display = 'none';
   };
 
-  // 11. وضع زر البحث عن الكنز تحت "ركن المسلم الصغير"
+  // 12. وضع زر البحث عن الكنز تحت "ركن المسلم الصغير"
   function placeTreasureBar() {
     if (document.getElementById('nth-treasure-bar-v3')) return;
 
@@ -1216,6 +1450,13 @@
 
     barEl.insertAdjacentElement('afterend', clone);
   }
+
+  // تهيئة أصوات المتصفح مبكراً
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+  } catch (e) {}
 
   mountModal();
   placeTreasureBar();

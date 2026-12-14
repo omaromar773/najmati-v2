@@ -721,3 +721,74 @@
     boot();
   }
 })();
+(function () {
+  function addTreasureMenuBtn() {
+    if (document.getElementById('nth-settings-entry')) return;
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let targetNode = null;
+    let current;
+
+    while ((current = walker.nextNode())) {
+      if (current.parentElement && current.parentElement.closest('#nth-modal, script, style')) continue;
+      if (current.nodeValue && current.nodeValue.includes('المسلم الصغير')) {
+        targetNode = current;
+        break;
+      }
+    }
+
+    if (!targetNode || !targetNode.parentElement) return;
+
+    let cardEl = targetNode.parentElement.closest('button, a, [onclick]');
+    if (!cardEl) {
+      let el = targetNode.parentElement;
+      while (el.parentElement && el.parentElement !== document.body) {
+        if (el.parentElement.children.length > 1 && el.textContent.trim().length < 90) {
+          cardEl = el;
+          break;
+        }
+        el = el.parentElement;
+      }
+    }
+    if (!cardEl) cardEl = targetNode.parentElement;
+
+    const clone = cardEl.cloneNode(true);
+    clone.id = 'nth-settings-entry';
+    clone.removeAttribute('onclick');
+    if (clone.tagName === 'A') clone.setAttribute('href', 'javascript:void(0)');
+
+    clone.style.background = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+    clone.style.color = '#ffffff';
+    clone.style.borderColor = '#d97706';
+
+    const textWalker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT, null);
+    let tNode;
+    while ((tNode = textWalker.nextNode())) {
+      const txt = tNode.nodeValue.trim();
+      if (!txt) continue;
+      if (txt.includes('المسلم الصغير')) {
+        tNode.nodeValue = tNode.nodeValue
+          .replace('🕌', '🗺️')
+          .replace('ركن المسلم الصغير', 'البحث عن الكنز')
+          .replace('المسلم الصغير', 'البحث عن الكنز');
+      } else if (txt === '🕌') {
+        tNode.nodeValue = '🗺️';
+      }
+    }
+
+    clone.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.openTreasureHunt === 'function') {
+        window.openTreasureHunt();
+      }
+    });
+
+    cardEl.insertAdjacentElement('afterend', clone);
+  }
+
+  addTreasureMenuBtn();
+  setInterval(addTreasureMenuBtn, 800);
+  const obs = new MutationObserver(addTreasureMenuBtn);
+  obs.observe(document.body, { childList: true, subtree: true });
+})();

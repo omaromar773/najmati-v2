@@ -1,0 +1,20 @@
+{
+  "name": "نجمتي - المنصة التفاعلية",
+  "short_name": "نجمتي",
+  "description": "المنصة التعليمية التفاعلية للمرحلة الابتدائية وفق المنهاج السوري",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

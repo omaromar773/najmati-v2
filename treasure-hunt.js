@@ -792,3 +792,78 @@
   const obs = new MutationObserver(addTreasureMenuBtn);
   obs.observe(document.body, { childList: true, subtree: true });
 })();
+(function () {
+  // تعطيل المحاولات السابقة تلقائياً دون الحاجة لحذفها
+  if (!document.getElementById('nth-settings-entry')) {
+    const marker = document.createElement('span');
+    marker.id = 'nth-settings-entry';
+    marker.style.display = 'none';
+    document.body.appendChild(marker);
+  }
+
+  function placeTreasureBar() {
+    if (document.getElementById('nth-treasure-bar-v3')) return;
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let textNode = null;
+    let cur;
+    while ((cur = walker.nextNode())) {
+      if (cur.parentElement && cur.parentElement.closest('#nth-modal, script, style')) continue;
+      if (cur.nodeValue && cur.nodeValue.includes('المسلم الصغير')) {
+        textNode = cur;
+        break;
+      }
+    }
+
+    if (!textNode || !textNode.parentElement) return;
+
+    // الإمساك بالشريط الأخضر الكامل وليس النص الداخلي فقط
+    let barEl = textNode.parentElement;
+    while (barEl.parentElement && barEl.parentElement !== document.body) {
+      const parent = barEl.parentElement;
+      const pText = parent.textContent || '';
+      if (pText.includes('اختر لون المنصة') || pText.includes('تثبيت تطبيق نجمتي') || pText.includes('الأقسام والخدمات')) {
+        break;
+      }
+      barEl = parent;
+    }
+
+    const clone = barEl.cloneNode(true);
+    clone.id = 'nth-treasure-bar-v3';
+    clone.removeAttribute('onclick');
+    if (clone.tagName === 'A') clone.setAttribute('href', 'javascript:void(0)');
+
+    clone.style.setProperty('background', 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', 'important');
+    clone.style.setProperty('color', '#ffffff', 'important');
+    clone.style.setProperty('border-color', '#d97706', 'important');
+    clone.style.setProperty('cursor', 'pointer', 'important');
+
+    const tw = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT, null);
+    let tn;
+    while ((tn = tw.nextNode())) {
+      const v = tn.nodeValue;
+      if (!v || !v.trim()) continue;
+      if (v.includes('المسلم الصغير') || v.includes('🕌')) {
+        tn.nodeValue = v
+          .replace('🕌', '🗺️')
+          .replace('ركن المسلم الصغير', 'البحث عن الكنز')
+          .replace('المسلم الصغير', 'البحث عن الكنز');
+      }
+    }
+
+    clone.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.openTreasureHunt === 'function') {
+        window.openTreasureHunt();
+      }
+    });
+
+    barEl.insertAdjacentElement('afterend', clone);
+  }
+
+  placeTreasureBar();
+  setInterval(placeTreasureBar, 600);
+  const observer = new MutationObserver(placeTreasureBar);
+  observer.observe(document.body, { childList: true, subtree: true });
+})();

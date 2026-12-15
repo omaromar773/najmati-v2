@@ -1,4 +1,4 @@
-const CACHE = "najmati-pwa-v4";
+const CACHE = "najmati-pwa-v5";
 const ASSETS = [
   "./",
   "./index.html",

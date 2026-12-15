@@ -97,3 +97,36 @@
   observer.observe(document.documentElement, { childList: true, subtree: true });
   setInterval(ensureTeacherCard, 800);
 })();
+// إغلاق شاشة "ما شاء الله لا قوة إلا بالله" تلقائياً بعد 5 ثوانٍ
+(function () {
+  let handled = false;
+  function closeSplashAfter5s() {
+    if (handled) return;
+    const splash = Array.from(document.querySelectorAll("div, section, aside")).find((el) => {
+      const txt = (el.textContent || "").replace(/\s+/g, " ");
+      if (!txt.includes("ما شاء الله")) return false;
+      const style = getComputedStyle(el);
+      return style.position === "fixed" && el.offsetHeight > 200;
+    });
+
+    if (!splash) return;
+    handled = true;
+
+    setTimeout(() => {
+      const btn = splash.querySelector("button, a, [onclick]");
+      if (btn) btn.click();
+      splash.style.transition = "opacity 0.4s ease";
+      splash.style.opacity = "0";
+      setTimeout(() => {
+        splash.style.display = "none";
+      }, 400);
+    }, 5000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", closeSplashAfter5s);
+  } else {
+    closeSplashAfter5s();
+  }
+  setTimeout(closeSplashAfter5s, 300);
+})();

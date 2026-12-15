@@ -1,46 +1,36 @@
 (function () {
   const TARGET_URL = "teacher.html";
   const BTN_TEXT = "تحضير الدروس";
+  const BTN_SUBTEXT = "تحضير دروس الصف الأول بضغطة زر";
   const BTN_ICON = "👩‍🏫";
-  const MOM_KEYWORDS = [
-    "خانة الأم",
-    "ركن الأم",
-    "لوحة الأم",
-    "بوابة الأم",
-    "قسم الأم",
-    "متابعة الأم",
-    "إشراف الأم",
-    "للأمهات",
-    "الأمهات",
-    "ولي الأمر",
-    "الأهل",
-    "الأم"
-  ];
+  const MOM_KEYWORDS = ["الأم", "الأمهات", "الأهل", "الوالدين", "ولي الأمر"];
 
   function isMomLabel(text) {
-    const clean = (text || "").trim();
-    if (!clean || clean.length > 45) return false;
-    return MOM_KEYWORDS.some((kw) =>
-      kw === "الأم" ? clean === "الأم" : clean.includes(kw)
-    );
+    const clean = (text || "").replace(/\s+/g, " ").trim();
+    if (!clean || clean.length > 35) return false;
+    return MOM_KEYWORDS.some((kw) => clean.includes(kw));
   }
 
   function attachTeacherButton() {
     if (document.getElementById("najmati-teacher-btn")) return true;
 
-    const candidates = Array.from(
-      document.querySelectorAll("a, button, [role='button'], [onclick], .nav-item, .menu-item, .card, li")
+    const allEls = Array.from(
+      document.querySelectorAll("a, button, [role='button'], [onclick], div, span, li, h1, h2, h3, h4")
     );
 
-    const matched = candidates.find(
-      (el) => el.id !== "najmati-teacher-btn" && isMomLabel(el.textContent)
-    );
+    // اختيار العنصر الداخلي الأدق الذي يحمل عبارة الأم دون آبائه
+    const innermost = allEls.find((el) => {
+      if (el.id === "najmati-teacher-btn" || el.closest("#najmati-teacher-btn")) return false;
+      if (!isMomLabel(el.textContent)) return false;
+      const hasMatchingChild = Array.from(el.children).some((ch) => isMomLabel(ch.textContent));
+      return !hasMatchingChild;
+    });
 
-    if (!matched) return false;
+    if (!innermost) return false;
 
     const momBtn =
-      matched.closest("a, button, [role='button'], [onclick], .nav-item, .menu-item, .card, li") ||
-      matched;
+      innermost.closest("a, button, [role='button'], [onclick], .card, .nav-item, .menu-item, li") ||
+      innermost;
 
     if (!momBtn.parentElement) return false;
 
@@ -52,12 +42,18 @@
     let replaced = false;
     let node;
     while ((node = walker.nextNode())) {
-      const val = node.nodeValue.trim();
-      if (isMomLabel(val)) {
-        node.nodeValue = node.nodeValue.replace(val, BTN_TEXT);
+      const raw = node.nodeValue;
+      const clean = raw.replace(/\s+/g, " ").trim();
+      if (!clean) continue;
+
+      if (isMomLabel(clean)) {
+        const hasEmoji = /[\u{1F300}-\u{1FAFF}]/u.test(clean);
+        node.nodeValue = hasEmoji ? `${BTN_ICON} ${BTN_TEXT}` : BTN_TEXT;
         replaced = true;
-      } else if (/[\u{1F300}-\u{1FAFF}]/u.test(val) && val.length <= 4) {
+      } else if (/[\u{1F300}-\u{1FAFF}]/u.test(clean) && clean.length <= 4) {
         node.nodeValue = BTN_ICON;
+      } else if (replaced && clean.length > 10 && clean.length < 70) {
+        node.nodeValue = BTN_SUBTEXT;
       }
     }
 
@@ -91,5 +87,5 @@
     if (attachTeacherButton()) observer.disconnect();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
-  setTimeout(() => observer.disconnect(), 12000);
+  setTimeout(() => observer.disconnect(), 15000);
 })();

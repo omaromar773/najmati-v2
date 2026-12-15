@@ -412,3 +412,13 @@
     injectCounter();
   }
 })();
+  // صمام أمان: منع بقاء الشاشة بيضاء عند تحديث الصفحة أو بدء التشغيل
+  function ensureMainViewVisible() {
+    var shell = document.getElementById("appShell");
+    var lock = document.getElementById("lockScreen");
+    var lockVisible = lock && getComputedStyle(lock).display !== "none";
+    if (shell && !lockVisible && getComputedStyle(shell).display === "none") {
+      shell.style.display = "block";
+     }
+  setTimeout(ensureMainViewVisible, 400);
+  setTimeout(ensureMainViewVisible, 1200);

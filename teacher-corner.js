@@ -7,15 +7,22 @@
     return (str || "").replace(/[^\u0600-\u06FF\s]/g, "").replace(/\s+/g, " ").trim();
   }
 
-  function findMomCard() {
+  function isVisible(el) {
+    if (!el || !el.isConnected) return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && getComputedStyle(el).visibility !== "hidden";
+  }
+
+  function findVisibleTargetCard() {
     const candidates = Array.from(document.querySelectorAll("a, button, div, span, li, p, b, strong"));
     const leaf = candidates.find((el) => {
       if (el.id === "najmati-teacher-btn" || el.closest("#najmati-teacher-btn")) return false;
+      if (!isVisible(el)) return false;
       const ar = cleanArabic(el.textContent);
-      if (ar !== "الأم" && ar !== "خانة الأم" && ar !== "ركن الأم") return false;
+      if (ar !== "الأم" && ar !== "التسويق") return false;
       return !Array.from(el.children).some((ch) => {
         const chAr = cleanArabic(ch.textContent);
-        return chAr === "الأم" || chAr === "خانة الأم" || chAr === "ركن الأم";
+        return chAr === "الأم" || chAr === "التسويق";
       });
     });
 
@@ -26,19 +33,20 @@
       if (card.parentElement.children.length >= 4) break;
       card = card.parentElement;
     }
-    return card;
+    return isVisible(card) ? card : null;
   }
 
   function ensureTeacherCard() {
-    if (document.getElementById("najmati-teacher-btn")) return;
+    const existing = document.getElementById("najmati-teacher-btn");
+    if (existing && isVisible(existing)) return;
+    if (existing) existing.remove();
 
-    const momCard = findMomCard();
-    if (!momCard || !momCard.parentElement) return;
+    const refCard = findVisibleTargetCard();
+    if (!refCard || !refCard.parentElement) return;
 
-    const teacherCard = momCard.cloneNode(true);
+    const teacherCard = refCard.cloneNode(true);
     teacherCard.id = "najmati-teacher-btn";
     teacherCard.style.cursor = "pointer";
-
     teacherCard.removeAttribute("onclick");
     teacherCard.querySelectorAll("[onclick]").forEach((el) => el.removeAttribute("onclick"));
 
@@ -46,12 +54,10 @@
     let node;
     let textUpdated = false;
     while ((node = walker.nextNode())) {
-      const val = node.nodeValue;
-      const trimmed = val.trim();
+      const trimmed = node.nodeValue.trim();
       if (!trimmed) continue;
-
       const ar = cleanArabic(trimmed);
-      if (ar === "الأم" || ar === "خانة الأم" || ar === "ركن الأم") {
+      if (ar === "الأم" || ar === "التسويق") {
         const hasEmoji = /[\u{1F300}-\u{1FAFF}]/u.test(trimmed);
         node.nodeValue = hasEmoji ? `${BTN_ICON} ${BTN_TEXT}` : BTN_TEXT;
         textUpdated = true;
@@ -78,7 +84,7 @@
       true
     );
 
-    momCard.insertAdjacentElement("afterend", teacherCard);
+    refCard.insertAdjacentElement("afterend", teacherCard);
   }
 
   if (document.readyState === "loading") {
@@ -87,6 +93,7 @@
     ensureTeacherCard();
   }
 
-  window.addEventListener("load", ensureTeacherCard);
-  setInterval(ensureTeacherCard, 700);
+  const observer = new MutationObserver(ensureTeacherCard);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(ensureTeacherCard, 800);
 })();

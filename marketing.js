@@ -297,3 +297,118 @@
     init();
   }
 })();
+// ===== عداد المشتركين والزوار لمنصة نجمتي =====
+(function () {
+  // عدّل هذا الرقم ليطابق عدد المشتركين الأساسي الذي تريد البداية منه
+  const BASE_SUBSCRIBERS = 1250;
+  const API_BASE = "https://api.counterapi.dev/v1/najmati-sy-2026/subscribers";
+
+  function safeGet(storage, key, fallback) {
+    try { return storage.getItem(key) || fallback; } catch (e) { return fallback; }
+  }
+  function safeSet(storage, key, val) {
+    try { storage.setItem(key, String(val)); } catch (e) {}
+  }
+
+  let localOpens = parseInt(safeGet(localStorage, "najmati_local_opens", "0"), 10) + 1;
+  safeSet(localStorage, "najmati_local_opens", localOpens);
+
+  let savedCloud = parseInt(safeGet(localStorage, "najmati_cloud_count", "0"), 10);
+
+  function animateNumber(el, target) {
+    const start = Math.max(0, target - 35);
+    const duration = 900;
+    const startTime = performance.now();
+    function step(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const current = Math.floor(start + (target - start) * progress);
+      el.textContent = current.toLocaleString("en-US");
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function injectCounter() {
+    if (document.getElementById("najmati-sub-counter")) return;
+
+    const appShell = document.getElementById("appShell") || document.body;
+    const box = document.createElement("div");
+    box.id = "najmati-sub-counter";
+    box.dir = "rtl";
+    box.style.cssText = [
+      "margin: 10px auto 12px",
+      "max-width: 520px",
+      "padding: 10px 16px",
+      "border-radius: 16px",
+      "background: linear-gradient(135deg, #eef2ff 0%, #fef3c7 100%)",
+      "border: 1.5px solid #c7d2fe",
+      "box-shadow: 0 4px 14px rgba(79, 70, 229, 0.08)",
+      "display: flex",
+      "align-items: center",
+      "justify-content: center",
+      "gap: 8px",
+      "font-family: 'Cairo', 'Tajawal', sans-serif",
+      "font-size: 14px",
+      "font-weight: 700",
+      "color: #1e1b4b",
+      "cursor: pointer",
+      "user-select: none"
+    ].join(";");
+
+    box.innerHTML = `
+      <span style="width:10px;height:10px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,0.2);display:inline-block;"></span>
+      <span>👨‍👩‍👧‍👦 أسرة منصة نجمتي:</span>
+      <span id="najmati-sub-num" style="color:#4f46e5;font-size:17px;font-weight:900;">${(BASE_SUBSCRIBERS + savedCloud).toLocaleString("en-US")}</span>
+      <span style="font-size:12px;color:#065f46;background:#d1fae5;padding:2px 8px;border-radius:99px;">مشترك وتلميذ</span>
+    `;
+
+    // ضغط 5 مرات متتالية يعرض لك الإحصائية الحقيقية
+    let taps = 0;
+    let tapTimer = null;
+    box.addEventListener("click", function () {
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { taps = 0; }, 1500);
+      if (taps >= 5) {
+        taps = 0;
+        const realCloud = parseInt(safeGet(localStorage, "najmati_cloud_count", "0"), 10);
+        alert(
+          "📊 إحصائيات المالك (عمر):\n\n" +
+          "• الزيارات الحقيقية المسجلة سحابياً: " + realCloud + "\n" +
+          "• الرقم الأساسي المضاف: " + BASE_SUBSCRIBERS + "\n" +
+          "• الإجمالي المعروض للزوار: " + (BASE_SUBSCRIBERS + realCloud) + "\n" +
+          "• مرات الفتح من هذا الهاتف: " + localOpens
+        );
+      }
+    });
+
+    const header = appShell.querySelector("header");
+    if (header && header.nextSibling) {
+      header.parentNode.insertBefore(box, header.nextSibling);
+    } else {
+      appShell.insertBefore(box, appShell.firstChild);
+    }
+
+    // تحديث العداد السحابي الحقيقي (مرة واحدة لكل جلسة)
+    const alreadyCounted = safeGet(sessionStorage, "najmati_session_counted", "");
+    const endpoint = alreadyCounted ? API_BASE : API_BASE + "/up";
+
+    fetch(endpoint)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && typeof data.count === "number") {
+          safeSet(sessionStorage, "najmati_session_counted", "1");
+          safeSet(localStorage, "najmati_cloud_count", data.count);
+          const numEl = document.getElementById("najmati-sub-num");
+          if (numEl) animateNumber(numEl, BASE_SUBSCRIBERS + data.count);
+        }
+      })
+      .catch(() => {});
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectCounter);
+  } else {
+    injectCounter();
+  }
+})();

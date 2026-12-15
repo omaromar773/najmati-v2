@@ -1,9 +1,11 @@
-const CACHE = "najmati-pwa-v2";
+const CACHE = "najmati-pwa-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo.png"
+  "./logo.png",
+  "./teacher.html",
+  "./teacher-corner.js"
 ];
 
 self.addEventListener("install", (e) => {

@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ركن المعلم - تحضير الدروس الذكي | منصة نجمتي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #065f46;
+      --primary-light: #047857;
+      --primary-bg: #ecfdf5;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --gold-bg: #fffbeb;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --card: #ffffff;
+      --bg: #f8fafc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding-bottom: 40px;
+    }
+
+    /* الشريط العلوي */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(6, 95, 70, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-title .badge {
+      background: var(--gold);
+      color: #1e293b;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .topbar-title h1 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .back-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid rgba(255,255,255,0.3);
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .back-btn:hover { background: rgba(255,255,255,0.28); }
+
+    .container {
+      max-width: 900px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+
+    /* لوحة التحكم */
+    .control-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+
+    .section-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.12);
+    }
+
+    .btn-generate {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #fff;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.28);
+      transition: transform 0.15s;
+    }
+
+    .btn-generate:active { transform: scale(0.98); }
+
+    /* أزرار الإجراءات */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-print { background: var(--primary); color: #fff; }
+    .btn-copy { background: #e0f2fe; color: #0369a1; }
+    .btn-edit-hint { background: var(--gold-bg); color: #92400e; border: 1px solid #fde68a; }
+
+    /* ورقة التحضير الاحترافية A4 */
+    .lesson-sheet {
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.07);
+    }
+
+    .sheet-header {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .ministry-info {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.6;
+    }
+
+    .sheet-title-box {
+      text-align: center;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .sheet-title-box h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-bg);
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 12px;
+      border: 1px solid #a7f3d0;
+    }
+
+    .sheet-title-box p {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin-top: 4px;
+    }
+
+    /* جدول الترويسة */
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .meta-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+
+    .meta-table td.lbl {
+      background: #f1f5f9;
+      font-weight: 800;
+      color: var(--primary);
+      width: 16%;
+    }
+
+    /* أقسام التحضير */
+    .plan-block {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .plan-block-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .plan-block-header.gold {
+      background: #b45309;
+    }
+
+    .plan-block-body {
+      padding: 12px 14px;
+      font-size: 14.5px;
+    }
+
+    .plan-block-body ul {
+      padding-right: 20px;
+    }
+
+    .plan-block-body li {
+      margin-bottom: 6px;
+    }
+
+    .stage-row {
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 10px 0;
+    }
+
+    .stage-row:last-child { border-bottom: none; }
+
+    .stage-title {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .time-pill {
+      background: var(--gold-bg);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 1px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .editable {
+      outline: none;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .editable:focus {
+      background: #fefce8;
+      box-shadow: 0 0 0 2px #fde047;
+    }
+
+    .signatures {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      display: none;
+      z-index: 100;
+    }
+
+    /* تنسيق الطباعة الاحترافي A4 */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .topbar, .control-card, .action-bar, .no-print { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .lesson-sheet {
+        border: 1.5px solid #000;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 12px;
+      }
+      .plan-block { break-inside: avoid; border-color: #666; }
+      .plan-block-header {
+        background: #e2e8f0 !important;
+        color: #000 !important;
+        border-bottom: 1px solid #666;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      @page { size: A4; margin: 10mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-title">
+      <span class="badge">ركن المعلم</span>
+      <h1>تحضير الدروس الذكي | الصف الأول</h1>
+    </div>
+    <a href="index.html" class="back-btn">🏠 العودة لنجمتي</a>
+  </header>
+
+  <main class="container">
+    <!-- بطاقة الإعدادات والاختيار -->
+    <section class="control-card">
+      <div class="section-label">👩‍🏫 بيانات المعلم والصف (تُحفظ تلقائياً على جهازك)</div>
+      <div class="grid-inputs">
+        <div class="field">
+          <label>مديرية التربية</label>
+          <input type="text" id="directorate" placeholder="مثال: مديرية التربية في دمشق" />
+        </div>
+        <div class="field">
+          <label>اسم المدرسة</label>
+          <input type="text" id="school" placeholder="اكتب اسم المدرسة..." />
+        </div>
+        <div class="field">
+          <label>اسم المعلم / المعلمة</label>
+          <input type="text" id="teacherName" placeholder="اكتب الاسم الكامل..." />
+        </div>
+        <div class="field">
+          <label>الصف والشعبة</label>
+          <input type="text" id="gradeSection" value="الأول الأساسي - الشعبة الأولى" />
+        </div>
+        <div class="field">
+          <label>التاريخ</label>
+          <input type="date" id="lessonDate" />
+        </div>
+        <div class="field">
+          <label>رقم الحصة</label>
+          <select id="periodNum">
+            <option value="الأولى">الحصة الأولى</option>
+            <option value="الثانية">الحصة الثانية</option>
+            <option value="الثالثة">الحصة الثالثة</option>
+            <option value="الرابعة">الحصة الرابعة</option>
+            <option value="الخامسة">الحصة الخامسة</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:8px;">📚 اختر المادة والدرس (الفصل الأول)</div>
+      <div class="grid-inputs">
+        <div class="field">
+          <label>المادة الدراسية</label>
+          <select id="subjectSelect"></select>
+        </div>
+        <div class="field">
+          <label>عنوان الدرس</label>
+          <select id="lessonSelect"></select>
+        </div>
+      </div>
+
+      <button class="btn-generate" onclick="generatePlan()">✨ حضّر الدرس الآن بضغطة زر</button>
+    </section>
+
+    <!-- شريط الطباعة والنسخ -->
+    <div class="action-bar">
+      <button class="action-btn btn-print" onclick="window.print()">🖨️ طباعة / حفظ PDF (A4)</button>
+      <button class="action-btn btn-copy" onclick="copyPlanText()">📋 نسخ التحضير نصياً</button>
+      <div class="action-btn btn-edit-hint">✏️ انقر على أي نص في الورقة لتعديله</div>
+    </div>
+
+    <!-- بطاقة التحضير الجاهزة -->
+    <article class="lesson-sheet" id="lessonSheet"></article>
+  </main>
+
+  <div class="toast" id="toast">تم النسخ بنجاح!</div>
+
+<script>
+const CURRICULUM_G1_S1 = {
+  "العربية لغتي": [
+    {
+      unit: "الوحدة الأولى: أسرتي ومدرستي",
+      title: "الدرس الأول: في البستان (حرفا الباء ب والراء ر)",
+      cognitive: [
+        "يميز التلميذ صوت وشكل حرفي الباء (ب) والراء (ر) في أول ووسط وآخر الكلمة.",
+        "يقرأ المقاطع الصوتية الطويلة والقصيرة للحرفين (بَ، بُ، بِ، بَا، بُو، بِي / رَ، رُ، رِ، رَا، رُو، رِي).",
+        "يستنتج الفكرة العامة من لوحة المحادثة (في البستان) بجمل عربية سليمة."
+      ],
+      psychomotor: [
+        "يكتب حرفي (ب، ر) وفق المسار الصحيح على السطر وبحركاتهما القصيرة والطويلة.",
+        "يركّب كلمات ثلاثية مألوفة من بطاقات الحروف (مثل: بَـرَّ، بَاب، رَبَاب)."
+      ],
+      affective: [
+        "يقدّر جمال الطبيعة ويحافظ على نظافة البساتين والأشجار.",
+        "يلتزم بآداب الاستماع واحترام دور زملائه أثناء المشاركة الصفية."
+      ],
+      tools: "لوحة المحادثة (في البستان)، بطاقات الحروف والمقاطع، معجون ملون، السبورة المسطرة، تدريبات الحروف في منصة نجمتي التفاعلية.",
+      strategies: "التعلم باللعب، الحوار والمناقشة، العصف الذهني، العمل الثنائي.",
+      warmup: "عرض سلة تحتوي على (برتقالة، رمانة) وسؤال التلاميذ: أين تنمو هذه الثمار؟ وبأي صوت تبدأ كلمة (برتقال) وكلمة (رمان)؟",
+      presentation: [
+        "المحادثة والاستماع: عرض لوحة (في البستان) ومناقشة التلاميذ حول الشخصيات والأعمال في البستان لتعزيز التعبير الشفهي.",
+        "التجريد الصوتي والبصري: استخراج الكلمات المفتاحية (بُسْتَان، رَبِيع) وتجريد حرف الباء (ب) بنقطته السفلية وحرف الراء (ر) المنحني.",
+        "المدود والحركات: ربط الحرفين بالحركات القصيرة (الفتحة، الضمة، الكسرة) وحروف المد (ا، و، ي) عبر التصفيق الإيقاعي.",
+        "التدريب الكتابي: نمذجة كتابة الحرفين على السبورة المسطرة، ثم كتابتهما في الهواء وعلى الدفاتر بإشراف المعلم."
+      ],
+      activity: "لعبة صيد الحروف: يبحث التلاميذ في مجموعات صغيرة عن بطاقات حرفي (ب، ر) ويركبون منهما كلمة (بَاب) ثم يطابقونها مع نشاط الحروف في منصة نجمتي.",
+      evaluation: "1) اذكر كلمة تبدأ بحرف الباء وأخرى بحرف الراء. 2) اقرأ المقاطع: (بَا – رِي – بُ – رَ). 3) اكتب حرف (ب) في أول الكلمة وآخرها.",
+      homework: "تلوين حرفي (ب، ر) وكتابة سطر واحد لكل حرف في دفتر الواجب، وحل تدريب الدرس في منصة نجمتي مع الأهل."
+    },
+    {
+      unit: "الوحدة الأولى: أسرتي ومدرستي",
+      title: "الدرس الثاني: أسرتي (حرفا الميم م والدال د)",
+      cognitive: [
+        "يتعرّف التلميذ على صوت حرفي الميم (م) والدال (د) بأشكالهما المختلفة.",
+        "يسمّي أفراد الأسرة ويعبّر عن دور كل فرد في التعاون الأسري.",
+        "يميّز الحروف الرافسة (د، ر، ا، و) التي لا تتصل بما بعدها."
+      ],
+      psychomotor: [
+        "يرسم حرف الميم (مـ / ـمـ / م) وحرف الدال (د / ـد) بدقة على السطر.",
+        "يشكّل بالمعجون حرفي الميم والدال ويكوّن كلمة (دَار) و(مَامَا)."
+      ],
+      affective: [
+        "يعبّر عن محبته واحترامه لوالديه وإخوته.",
+        "يبادر لمساعدة أفراد أسرته في الأعمال البسيطة."
+      ],
+      tools: "صور لأفراد الأسرة، بطاقات الحروف (م، د، ا، ر، ب)، معجون، السبورة، منصة نجمتي.",
+      strategies: "لعب الأدوار، القصة القصيرة، التعلم التعاوني.",
+      warmup: "لغز قصير: (من هي التي ترعانا وتحبنا ويبدأ اسمها بحرف الميم؟) للوصول إلى كلمة (ماما) وموضوع الأسرة.",
+      presentation: [
+        "مناقشة لوحة (أسرتي) وتشجيع التلاميذ على التحدث عن أسرهم بجمل تامة.",
+        "تجريد حرف الميم من كلمة (مَامَا / أُسْرَتِي) وحرف الدال من كلمة (دَار / جَدِّي).",
+        "توضيح الفرق بين اتصال حرف الميم من الجهتين، وانفصال حرف الدال عما بعده.",
+        "قراءة وتركيب كلمات جديدة من الحروف المكتسبة: (دَار، بَرْد، مَدَّ، دَم)."
+      ],
+      activity: "نشاط شجرة الأسرة: يضع كل تلميذ بطاقة اسم فرد من الأسرة تحتوي حرف الميم أو الدال في مكانها الصحيح.",
+      evaluation: "1) ضع دائرة حول حرف (م) وحرف (د) في الكلمات المعروضة. 2) اقرأ الكلمات: (دَار – مَامَا – بَدْر).",
+      homework: "كتابة مقاطع (مَا، مُو، مِي، دَا، دُو، دِي) وقراءتها في المنزل."
+    },
+    {
+      unit: "الوحدة الأولى: أسرتي ومدرستي",
+      title: "الدرس الثالث: مدرستي (حرفا السين س والنون ن)",
+      cognitive: [
+        "يميز التلميذ صوت وشكل حرفي السين (س) والنون (ن) في مواقع الكلمة.",
+        "يقرأ كلمات مألوفة تضم الحروف السابقة مع (س، ن) قراءة صحيحة.",
+        "يعدّد مرافق المدرسة وآداب المحافظة عليها."
+      ],
+      psychomotor: [
+        "يكتب حرف السين بأسنانه الثلاثة وحرف النون بنقطته فوق السطر بدقة.",
+        "يحلّل كلمات بسيطة إلى حروفها ومقاطعها (سَـمَـك، نَـمِـر)."
+      ],
+      affective: [
+        "يحب مدرسته ويحافظ على نظافة الصف والمقاعد.",
+        "يلتزم بالنظام والانضباط المدرسي."
+      ],
+      tools: "جولة قصيرة في مرافق المدرسة أو صورها، بطاقات الحروف، لوحة الجيوب، منصة نجمتي.",
+      strategies: "الملاحظة المباشرة، التعلم باللعب، المناقشة.",
+      warmup: "أنشودة قصيرة عن المدرسة، ثم سؤال التلاميذ: ما الحرف الأول في كلمة (سَبُّورَة) والحرف الأول في كلمة (نَجْمَة)؟",
+      presentation: [
+        "عرض لوحة (مدرستي) ومناقشة السلوكيات الإيجابية داخل الصف والساحة.",
+        "تجريد حرف السين (سـ / س) من كلمة (مَدْرَسَتِي) وحرف النون (نـ / ن) من كلمة (نَظِيفَة).",
+        "قراءة الحرفين مع الحركات والمدود ومقارنة (س) بـ (ن).",
+        "الدمج والتحليل الصوتي لكلمات: (نَاس، سِنّ، نَدَى، بَسَم)."
+      ],
+      activity: "لعبة القطار السريع: يحمل كل تلميذ بطاقة حرف ويشكّلون معاً قطار كلمة (نَسْر) أو (سَمَن).",
+      evaluation: "1) صل الحرف بالشكل المناسب في أول الكلمة وآخرها. 2) اقرأ: (نَامَ – سَارَ – بِنْت).",
+      homework: "كتابة حرفي (س، ن) في الدفتر وتنفيذ نشاط تركيب الكلمات في منصة نجمتي."
+    },
+    {
+      unit: "الوحدة الأولى: أسرتي ومدرستي",
+      title: "الدرس الرابع: أصدقائي (حرفا اللام ل والتاء ت)",
+      cognitive: [
+        "يتعرّف التلميذ على حرفي اللام (ل) والتاء (ت) المفتوحة والمربوطة شكلاً وصوتاً.",
+        "يقرأ جملاً قصيرة مكونة من كلمات الحروف المدروسة.",
+        "يذكر صفات الصديق الجيد وأهمية اللعب الجماعي."
+      ],
+      psychomotor: [
+        "يكتب حرف اللام (لـ / ل) وحرف التاء (تـ / ت / ة) وفق قواعد الخط.",
+        "يكمل الحرف الناقص في الكلمات المصورة."
+      ],
+      affective: [
+        "يتعاون مع أصدقائه ويتقاسم معهم الألعاب والكتب بلطف.",
+        "يتجنب الشجار ويعتذر عند الخطأ."
+      ],
+      tools: "بطاقات مصورة، لوحة الحروف، أقلام ملونة، منصة نجمتي.",
+      strategies: "سرد القصة، العمل في مجموعات، الحوار.",
+      warmup: "سؤال تمهيدي: من يذكر اسم صديقه المفضل في الصف؟ وماذا تفعلان معاً في الفرصة؟",
+      presentation: [
+        "عرض نص ولوحة (أصدقائي) واستخلاص القيم التربوية للصداقة.",
+        "تجريد حرف اللام من كلمة (لَعِبَ / بِلَال) وحرف التاء من كلمة (تُفَّاح / بَيْت).",
+        "تمييز شكل التاء المفتوحة (ت) والتاء المربوطة (ة / ـة) في آخر الكلمة بصرياً.",
+        "قراءة جمل قصيرة: (لَعِبَ بِلَالٌ بِالْكُرَةِ – أَكَلَتْ رَبَابُ تُفَّاحَةً)."
+      ],
+      activity: "مسابقة أسرع فريق في إكمال الكلمات الناقصة لحرفي (ل، ت) على السبورة.",
+      evaluation: "1) اقرأ الكلمات: (بَيْت – لَبَن – تِين – نَمْل). 2) اكتب حرف (ل) وحرف (ت) بالحركات.",
+      homework: "قراءة جمل الدرس في الكتاب وكتابة 4 كلمات تضم حرفي (ل، ت)."
+    },
+    {
+      unit: "الوحدة الثانية: بيئتي وصحتي",
+      title: "الدرس الخامس: نظافتي (حرفا الفاء ف والحاء ح)",
+      cognitive: [
+        "يميز التلميذ صوت وشكل حرفي الفاء (ف) والحاء (ح) في الكلمات.",
+        "يعدّد أدوات النظافة الشخصية وأوقات غسل اليدين والأسنان.",
+        "يقرأ كلمات وجمل الدرس بطلاقة مناسبة لمستوى الصف الأول."
+      ],
+      psychomotor: [
+        "يكتب حرفي (ف، ح) في أول ووسط وآخر الكلمة بشكل سليم.",
+        "يمثّل عملياً الطريقة الصحيحة لغسل اليدين وتنظيف الأسنان."
+      ],
+      affective: [
+        "يحرص على نظافة جسمه وملابسه وأدواته المدرسية يومياً.",
+        "يدرك أن النظافة تحمي الإنسان من الأمراض."
+      ],
+      tools: "حقيبة أدوات النظافة (فرشاة أسنان، صابون، منشفة)، بطاقات الحروف، منصة نجمتي.",
+      strategies: "التعلم بالنمذجة، الاستكشاف، اللعب التربوي.",
+      warmup: "إخراج حقيبة مغلقة فيها (فرشاة أسنان) وجعل التلاميذ يتحسسونها لتخمين ما بداخلها، ثم استخراج حرف الفاء (ف).",
+      presentation: [
+        "مناقشة لوحة (نظافتي) وأهمية النظافة قبل الطعام وبعده وعند الاستيقاظ.",
+        "تجريد حرف الفاء (ف) بنقطته الواحدة وحرف الحاء (ح) دون نقاط من كلمتي (فُرْشَاة، حَمَّام).",
+        "قراءة المقاطع: (فَا، فُو، فِي / حَا، حُو، حِي) وتركيب كلمات: (فَرَح، حَلِيب، فَتَحَ).",
+        "تدريب التلاميذ على كتابة الحرفين ومراقبة مسكة القلم الصحيحة."
+      ],
+      activity: "تصنيف البطاقات: فرز صور أدوات النظافة وتسميتها مع تحديد موقع حرف (ف) أو (ح) في كل كلمة.",
+      evaluation: "1) سمِّ ثلاث أدوات للنظافة. 2) اقرأ: (فَرَحُ تَغْسِلُ يَدَيْهَا – حَلِيبٌ مُفِيدٌ).",
+      homework: "كتابة الحرفين (ف، ح) في الدفتر وتنفيذ اختبار العلوم واللغة في منصة نجمتي."
+    }
+  ],
+  "الرياضيات": [
+    {
+      unit: "الوحدة الأولى: التهيئة والأعداد حتى 9",
+      title: "الدرس الأول: التهيئة والمقارنة (فوق / تحت، أمام / خلف، أكثر / أقل)",
+      cognitive: [
+        "يحدّد التلميذ موقع الأشياء بالنسبة لبعضها مستخدماً (فوق، تحت، أمام، خلف، داخل، خارج).",
+        "يقارن بين مجموعتين من العناصر لتحديد المجموعة (الأكثر) والمجموعة (الأقل) أو المتساوية."
+      ],
+      psychomotor: [
+        "يرتب مجسمات الصف وفق تعليمات مكانية محددة بدقة.",
+        "يصل بخط مستقيم بين عناصر مجموعتين لإجراء المقارنة بالتقابل."
+      ],
+      affective: [
+        "يلتزم بالنظام والترتيب في وضع أدواته داخل الحقيبة وعلى المقعد.",
+        "يتعاون مع زملائه بروح رياضية أثناء الأنشطة الحركية."
+      ],
+      tools: "مكعبات ملونة، أقلام، صندوق، كرات صغيرة، السبورة، ألعاب المنطق في منصة نجمتي.",
+      strategies: "التعلم الحركي (النشط)، الاستقصاء الموجه، الألعاب التعليمية.",
+      warmup: "لعبة (قال المعلم): ضع يدك فوق رأسك، ضع القلم تحت الكتاب، قف أمام المقعد.",
+      presentation: [
+        "المرحلة المحسوسة: استخدام صندوق وكرة لتوضيح مفاهيم (داخل الصندوق / خارج الصندوق / فوق / تحت).",
+        "تمثيل العلاقات المكانية بين التلاميذ في الصف (من يجلس أمام سامي؟ من يجلس خلف ليلى؟).",
+        "المقارنة بالتقابل واحد لواحد: وضع 4 أقلام و3 دفاتر وتوصيل كل قلم بدفتر لاكتشاف المجموعة الأكثر والمجموعة الأقل.",
+        "حل تمارين كتاب التلميذ بصرياً وتدريب التلاميذ على استخدام المصطلحات الدقيقة."
+      ],
+      activity: "نشاط الأطواق: يضع التلاميذ مكعبات حمراء وزرقاء في طوقين ويحددون أي طوق يحوي عدداً أكثر.",
+      evaluation: "1) أين توجد الممحاة بالنسبة للدفتر؟ 2) قارن بين مجموعتي النجوم: أيهما أكثر؟",
+      homework: "رسم تفاحات داخل سلة وأخرى خارج السلة، وحل تحدي المقارنة في منصة نجمتي."
+    },
+    {
+      unit: "الوحدة الأولى: التهيئة والأعداد حتى 9",
+      title: "الدرس الثاني: الأعداد (1، 2، 3) قراءةً وكتابةً وتمثيلاً",
+      cognitive: [
+        "يعدّ التلميذ مجموعات تضم عنصراً واحداً أو عنصرين أو ثلاثة عناصر.",
+        "يربط بين رمز العدد (1، 2، 3) ومدلوله الكمي المحسوس."
+      ],
+      psychomotor: [
+        "يكتب الأعداد (1، 2، 3) بالاتجاه الصحيح من الأعلى إلى الأسفل.",
+        "يمثّل الأعداد (1، 2، 3) بأصابع اليد وبالمكعبات."
+      ],
+      affective: [
+        "يقدّر أهمية الأعداد في حياتنا اليومية (عدد العينين، الأذنين، إشارات المرور).",
+        "يتقن عمله الكتابي ويحافظ على نظافة دفتر الرياضيات."
+      ],
+      tools: "عيدان العد، مكعبات، بطاقات الأعداد (1، 2، 3)، لوحة النقاط، منصة نجمتي.",
+      strategies: "التدرج من المحسوس إلى المجرد، التعلم باللعب، العمل الفردي.",
+      warmup: "سؤال التلاميذ: كم أنفاً للإنسان؟ كم عيناً لدينا؟ كم لوناً في إشارة المرور؟",
+      presentation: [
+        "تقديم العدد (1) عبر أشياء منفردة في الصف (سبورة واحدة، باب واحد) ثم عرض رمزه.",
+        "تقديم العدد (2) والعدد (3) بالطريقة المحسوسة نفسها مع التصفيق بعدد مرات كل رقم.",
+        "عرض بطاقات الأعداد ومطابقة كل بطاقة مع المجموعة المناسبة من المكعبات.",
+        "نمذجة كتابة الأعداد (1، 2، 3) على السبورة المسطرة وتصحيح اتجاه الكتابة لدى التلاميذ."
+      ],
+      activity: "لعبة ارفع البطاقة: يصفق المعلم مرتين أو ثلاثاً، ويرفع التلاميذ بطاقة العدد المطابق فوراً.",
+      evaluation: "1) عدّ العناصر في كل صورة واكتب العدد المناسب. 2) ارسم 3 دوائر.",
+      homework: "كتابة الأعداد (1، 2، 3) في الدفتر وحل مرحلة العدّ في البحث عن الكنز."
+    },
+    {
+      unit: "الوحدة الأولى: التهيئة والأعداد حتى 9",
+      title: "الدرس الثالث: الأعداد (4، 5) والعدد صفر (0)",
+      cognitive: [
+        "يميز التلميذ الأعداد (4، 5) قراءةً وعدّاً وتمثيلاً.",
+        "يدرك مفهوم الصفر (0) كعدد يدل على مجموعة خالية من العناصر."
+      ],
+      psychomotor: [
+        "يكتب الأعداد (0، 4، 5) بخط واضح ومنظم.",
+        "يرتب الأعداد تصاعدياً من (0) إلى (5)."
+      ],
+      affective: [
+        "يبدي حماساً وفضولاً علمياً لاكتشاف الأعداد الجديدة.",
+        "يساعد زميله إذا واجه صعوبة في العدّ."
+      ],
+      tools: "أقلام ملونة، أطباق بلاستيكية فارغة وممتلئة، بطاقات الأعداد (0 – 5)، منصة نجمتي.",
+      strategies: "التعلم بالاكتشاف، الحوار، التمثيل المحسوس.",
+      warmup: "عرض اليد الواحدة وسؤال التلاميذ: كم إصبعاً في يدك اليمنى؟ ثم إغلاق القبضة: كم إصبعاً مرفوعاً الآن؟ (صفر).",
+      presentation: [
+        "عدّ 4 أقلام ثم إضافة قلم خامس للوصول إلى العدد (5) بربطها بأصابع اليد الخمسة.",
+        "تقديم مفهوم الصفر (0) عبر طبق فيه 3 تفاحات نأكلها واحدة تلو الأخرى حتى يصبح الطبق فارغاً (0).",
+        "ترتيب بطاقات الأعداد من (0) إلى (5) على خط الأعداد الصفي.",
+        "التدرب على كتابة (4، 5، 0) على السبورة وفي كراس التلميذ."
+      ],
+      activity: "سباق خط الأعداد: يقف 6 تلاميذ يحملون الأعداد (0 إلى 5) ويرتبون أنفسهم من الأصغر للأكبر.",
+      evaluation: "1) ما العدد الذي يمثل المجموعة الخالية؟ 2) أكمل السلسلة: 0، 1، ...، 3، ...، 5.",
+      homework: "كتابة الأعداد من 0 إلى 5 وحل تمارين الحساب في منصة نجمتي."
+    },
+    {
+      unit: "الوحدة الثانية: الجمع والطرح ضمن 9",
+      title: "الدرس السادس: مفهوم الجمع وإشارة (+) ضمن العدد 9",
+      cognitive: [
+        "يتعرّف التلميذ على مفهوم الجمع بوصفه ضم مجموعتين معاً.",
+        "يميز رمزي الجمع (+) والمساواة (=) ويقرأ عبارة الجمع قراءة صحيحة."
+      ],
+      psychomotor: [
+        "يجمع مجموعتين من المكعبات ويكتب عبارة الجمع الموافقة (مثل: 3 + 2 = 5).",
+        "يستخدم خط الأعداد لإيجاد ناتج جمع عددين ضمن 9."
+      ],
+      affective: [
+        "يدرك قيمة المشاركة والتعاون في زيادة الخير والنتائج.",
+        "يتحلى بالدقة والصبر أثناء الحساب."
+      ],
+      tools: "مكعبات التركيب، بطاقات الأعداد وإشارتي (+) و(=)، سلة فواكه بلاستيكية، منصة نجمتي.",
+      strategies: "التعلم بالنمذجة المحسوسة، حل المشكلات البسيطة، العمل الثنائي.",
+      warmup: "قصة حسابية: (لدى رامي تفاحتان، وأعطته أمه 3 تفاحات أخرى، كم تفاحة أصبحت مع رامي؟).",
+      presentation: [
+        "ضم مجموعتين محسوستين (2 مكعب أحمر + 3 مكعبات زرقاء) وعدّ الناتج الكلي (5).",
+        "تعريف التلاميذ بإشارة الجمع (+) وإشارة يساوي (=) وكتابة العبارة الحسابية: 2 + 3 = 5.",
+        "التطبيق على خط الأعداد بالقفز إلى الأمام بمقدار العدد الثاني.",
+        "حل أمثلة متنوعة ضمن العدد 9 بمشاركة التلاميذ على السبورة."
+      ],
+      activity: "لعبة النرد الحسابي: يرمي التلميذ نردين صغيرين ويجمع النقاط الظاهرة ويكتب العملية.",
+      evaluation: "1) أوجد الناتج: 4 + 4 = ... ، 5 + 3 = ... . 2) اكتب عبارة جمع ناتجها 7.",
+      homework: "حل 5 مسائل جمع ضمن العدد 9 في الدفتر، ولعب مرحلة الحساب في منصة نجمتي."
+    },
+    {
+      unit: "الوحدة الثانية: الجمع والطرح ضمن 9",
+      title: "الدرس السابع: مفهوم الطرح وإشارة (−) ضمن العدد 9",
+      cognitive: [
+        "يفهم التلميذ الطرح بوصفه أخذ جزء من الكل أو إيجاد الباقي.",
+        "يميز إشارة الطرح (−) ويكتب عبارة الطرح الصحيحة."
+      ],
+      psychomotor: [
+        "يمثّل عملية الطرح بشطب العناصر المحذوفة وكتابة الباقي بدقة.",
+        "يستخدم خط الأعداد بالعدّ التنازلي لإيجاد ناتج الطرح."
+      ],
+      affective: [
+        "يقدّر أهمية ترشيد الاستهلاك والمحافظة على الممتلكات.",
+        "يثق بقدرته على حل المسائل الحسابية."
+      ],
+      tools: "بالونات أو أقلام، بطاقات الأعداد وإشارة (−)، خط الأعداد، منصة نجمتي.",
+      strategies: "التمثيل العملي، القصة، الحوار والمناقشة.",
+      warmup: "حمل 5 أقلام وإعطاء قلمين لتلميذ، ثم سؤال الصف: كم قلماً بقي في يدي؟",
+      presentation: [
+        "توضيح الفرق بين الجمع (الزيادة والضم) والطرح (النقصان والأخذ).",
+        "تمثيل عبارة الطرح عملياً: لدينا 6 كرات، أخذنا منها 2، بقي 4، وتُكتب: 6 − 2 = 4.",
+        "التدريب على طريقة الشطب في الرسومات لإيجاد الباقي بسهولة.",
+        "حل تمارين متنوعة على السبورة والتأكد من فهم الجميع."
+      ],
+      activity: "نشاط البالونات: رسم 8 بالونات وشطب 3 منها ليكتب التلميذ عبارة الطرح المناسبة.",
+      evaluation: "1) احسب الباقي: 7 − 2 = ... ، 9 − 4 = ... . 2) طار عصفوران من 5 عصافير، كم بقي؟",
+      homework: "حل تمارين الطرح في الكتاب ومراجعة مسائل الطرح في منصة نجمتي."
+    }
+  ],
+  "العلوم": [
+    {
+      unit: "الوحدة الأولى: أنا وبيئتي",
+      title: "الدرس الأول: جسمي وحواسي الخمس",
+      cognitive: [
+        "يسمّي التلميذ الأجزاء الرئيسية لجسم الإنسان (الرأس، الجذع، الأطراف).",
+        "يعدّد الحواس الخمس ويربط كل حاسة بالعضو المسؤول عنها ووظيفتها."
+      ],
+      psychomotor: [
+        "يميز الأشياء باستخدام حواسه (اللمس، الشم، السمع، التذوق، البصر) في تجارب صفية آمنة.",
+        "يصل في ورقة العمل بين كل عضو حسي ووظيفته."
+      ],
+      affective: [
+        "يشكر الله تعالى على نعمة الحواس وسلامة الجسم.",
+        "يحافظ على سلامة عينيه وأذنيه من الأذى والأصوات المرتفعة."
+      ],
+      tools: "صندوق الحواس (عطر، ليمون، جرس صغير، قطعة قماش ناعمة، صورة ملونة)، مجسم جسم الإنسان، منصة نجمتي.",
+      strategies: "التعلم بالاكتشاف والتجريب، الألعاب الحسية، المناقشة.",
+      warmup: "غمض العينين لمدة 10 ثوانٍ وسؤال التلاميذ: ماذا ترون الآن؟ ما الحاسة التي تساعدنا على رؤية الألوان؟",
+      presentation: [
+        "التعرف على أقسام الجسم الأساسية بحركات رياضية خفيفة (نرفع الرأس، نحرك اليدين والرجلين).",
+        "تجربة صندوق الحواس الخمس: استكشاف كل حاسة عملياً (شم العطر بالأنف، سماع الجرس بالأذن، تذوق الليمون باللسان، لمس القماش باليد، رؤية الألوان بالعين).",
+        "مناقشة طرائق العناية بالحواس الخمس وحمايتها من المخاطر.",
+        "تلخيص المفاهيم عبر خريطة مفاهيم مصورة على السبورة."
+      ],
+      activity: "لعبة خمن ما في الصندوق: يغمض التلميذ عينيه ويتعرف على الشيء باللمس أو الشم فقط.",
+      evaluation: "1) ما الحاسة التي نسمع بها صوت المعلمة؟ 2) كيف نحافظ على سلامة أعيننا؟",
+      homework: "رسم الحواس الخمس في دفتر العلوم وحل أسئلة العلوم في منصة نجمتي."
+    },
+    {
+      unit: "الوحدة الثانية: الكائنات الحية",
+      title: "الدرس الرابع: النباتات وأجزاؤها واحتياجاتها",
+      cognitive: [
+        "يسمّي التلميذ الأجزاء الرئيسية للنبات (الجذر، الساق، الأوراق، الزهرة).",
+        "يحدّد حاجات النبات الأساسية لكي ينمو ويعيش (الماء، الهواء، الضوء، التربة)."
+      ],
+      psychomotor: [
+        "يزرع بذرة فول أو عدس في قطن مبلل لمراقبة نموها عملياً.",
+        "يرتب بطاقات أجزاء النبات من الأسفل إلى الأعلى."
+      ],
+      affective: [
+        "يعتني بالنباتات في المنزل والمدرسة ولا يقطف الأزهار عبثاً.",
+        "يقدّر فوائد النباتات في تنقية الهواء وتوفير الغذاء."
+      ],
+      tools: "نبتة حقيقية صغيرة بأجزائها الكاملة، بذور فول، قطن، ماء، منصة نجمتي.",
+      strategies: "الملاحظة العلمية، التجريب العملي، التعلم التعاوني.",
+      warmup: "إحضار نبتة حقيقية إلى الصف وسؤال التلاميذ: هل النبات كائن حي؟ ماذا يحتاج ليكبر مثلنا؟",
+      presentation: [
+        "فحص النبتة الحقيقية وتحديد أجزائها الأربعة (الجذر تحت التربة، الساق، الأوراق الخضراء، الزهرة).",
+        "شرح وظيفة كل جزء بلغة مبسطة (الجذر يمتص الماء، الساق يحمل الأوراق).",
+        "مناقشة حاجات النبات الأربعة: الماء، الهواء، ضوء الشمس، والتربة.",
+        "تنفيذ تجربة زراعة بذور الفول في أكواب شفافة ووضعها قرب نافذة الصف."
+      ],
+      activity: "ورشة المزارع الصغير: يزرع كل تلميذ بذرته ويكتب اسمه على الكوب لمتابعة سقايتها.",
+      evaluation: "1) عدد أجزاء النبات الرئيسية. 2) ماذا يحدث للنبات إذا لم نسقه بالماء؟",
+      homework: "مراقبة نمو البذرة يومياً وحل أسئلة النبات في منصة نجمتي."
+    }
+  ],
+  "التربية الإسلامية": [
+    {
+      unit: "الوحدة الأولى: القرآن الكريم والعقيدة",
+      title: "الدرس الأول: سورة الفاتحة (تلاوة وحفظ ومعاني)",
+      cognitive: [
+        "يتلو التلميذ سورة الفاتحة تلاوة سليمة ومجودة بالترديد الجماعي والفردي.",
+        "يفهم المعاني العامة لآيات السورة (حمد الله، رحمته، الاستعانة به، طلب الهداية)."
+      ],
+      psychomotor: [
+        "يطبّق آداب الاستماع للقرآن الكريم (الإنصات، الجلوس بأدب، البسملة).",
+        "يحفظ السورة الكريمة غيباً دون أخطاء في النطق."
+      ],
+      affective: [
+        "يعظّم القرآن الكريم ويحب تلاوته في الصلاة وكل وقت.",
+        "يشكر الله على نعمه الدائمة بقول (الحمد لله رب العالمين)."
+      ],
+      tools: "المصحف الشريف، التسجيل الصوتي لركن المسلم الصغير في منصة نجمتي، بطاقات الآيات.",
+      strategies: "التلقين والترديد، الحوار التربوي، القصة.",
+      warmup: "سؤال التلاميذ: ماذا نقول قبل أن نبدأ أي عمل مفيد؟ وبأي سورة نبدأ صلاتنا كل يوم؟",
+      presentation: [
+        "تهيئة التلاميذ لآداب تلاوة القرآن الكريم والاستعاذة والبسملة.",
+        "قراءة المعلم للسورة قراءة نموذجية هادئة، ثم ترديد التلاميذ آيةً آية.",
+        "شرح معاني الكلمات بأسلوب مبسط يناسب طفل الصف الأول (الحمد لله، الرحمن الرحيم، الصراط المستقيم).",
+        "الاستماع الفردي لعدد من التلاميذ وتصحيح مخارج الحروف بلطف وتشجيع."
+      ],
+      activity: "حلقة التلاوة العطرة: يتناوب التلاميذ على قراءة آيات السورة في مجموعات صغيرة.",
+      evaluation: "1) اسمع سورة الفاتحة غيباً. 2) ما معنى (الحمد لله رب العالمين)؟",
+      homework: "مراجعة حفظ سورة الفاتحة مع الأهل عبر ركن المسلم الصغير في منصة نجمتي."
+    },
+    {
+      unit: "الوحدة الثانية: السيرة والآداب الإسلامية",
+      title: "الدرس الخامس: آداب الطعام والشراب والنظافة",
+      cognitive: [
+        "يعدّد التلميذ آداب الطعام والشراب في الإسلام (غسل اليدين، التسمية، الأكل باليمين، الحمد بعد الانتهاء).",
+        "يميز السلوك الصحيح من السلوك الخاطئ أثناء تناول الطعام."
+      ],
+      psychomotor: [
+        "يطبّق عملياً آداب الطعام في الصف (التسمية، الأكل مما يليه، عدم الإسراف).",
+        "يحافظ على نظافة مكانه بعد الانتهاء من وجبة الفطور."
+      ],
+      affective: [
+        "يقتدي بسنة نبينا محمد ﷺ في آداب الأكل والشرب.",
+        "يحترم نعمة الطعام ولا يرمي الخبز أو بقايا الطعام على الأرض."
+      ],
+      tools: "لوحات مصورة لآداب الطعام، وجبة فطور خفيفة للتطبيق العملي، ركن المسلم الصغير في منصة نجمتي.",
+      strategies: "لعب الأدوار، النمذجة، القصة الهادفة.",
+      warmup: "قصة طفل نسي أن يقول (بسم الله) قبل الأكل فذكّره أخوه بحديث النبي ﷺ: (يا غلام سمِّ الله، وكل بيمينك، وكل مما يليك).",
+      presentation: [
+        "قراءة الحديث الشريف وتبسيط معانيه الثلاثة للتلاميذ.",
+        "ترتيب خطوات آداب الطعام بالصور: 1. غسل اليدين 2. قول بسم الله 3. الأكل باليد اليمنى ومما يلينا 4. قول الحمد لله 5. غسل اليدين والفم.",
+        "مناقشة أهمية عدم النفخ في الطعام الساخن وعدم الإسراف.",
+        "تطبيق عملي جماعي أثناء استراحة تناول الفطور في الصف."
+      ],
+      activity: "مسرحية صغيرة: يمثّل تلميذان آداب الجلوس إلى مائدة الطعام أمام الصف.",
+      evaluation: "1) ماذا نقول قبل الطعام وبعده؟ 2) بأي يد نأكل ونشرب؟",
+      homework: "تطبيق آداب الطعام في المنزل ومشاركة الأهل الحديث الشريف."
+    }
+  ]
+};
+
+// تهيئة القوائم والحفظ التلقائي
+const subjectSelect = document.getElementById("subjectSelect");
+const lessonSelect = document.getElementById("lessonSelect");
+const lessonSheet = document.getElementById("lessonSheet");
+
+const savedFields = ["directorate", "school", "teacherName", "gradeSection"];
+savedFields.forEach(id => {
+  const el = document.getElementById(id);
+  const val = localStorage.getItem("najmati_t_" + id);
+  if (val) el.value = val;
+  el.addEventListener("input", () => localStorage.setItem("najmati_t_" + id, el.value));
+});
+
+document.getElementById("lessonDate").valueAsDate = new Date();
+
+Object.keys(CURRICULUM_G1_S1).forEach(subj => {
+  const opt = document.createElement("option");
+  opt.value = subj;
+  opt.textContent = subj;
+  subjectSelect.appendChild(opt);
+});
+
+function populateLessons() {
+  const subj = subjectSelect.value;
+  lessonSelect.innerHTML = "";
+  CURRICULUM_G1_S1[subj].forEach((lesson, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = lesson.title;
+    lessonSelect.appendChild(opt);
+  });
+}
+
+subjectSelect.addEventListener("change", () => {
+  populateLessons();
+  generatePlan();
+});
+
+lessonSelect.addEventListener("change", generatePlan);
+
+function generatePlan() {
+  const subj = subjectSelect.value;
+  const idx = lessonSelect.value || 0;
+  const lesson = CURRICULUM_G1_S1[subj][idx];
+
+  const dir = document.getElementById("directorate").value || "مديرية التربية";
+  const school = document.getElementById("school").value || "........................";
+  const teacher = document.getElementById("teacherName").value || "........................";
+  const section = document.getElementById("gradeSection").value || "الأول الأساسي";
+  const dateVal = document.getElementById("lessonDate").value || "2026 / .... / ....";
+  const period = document.getElementById("periodNum").value;
+
+  lessonSheet.innerHTML = `
+    <div class="sheet-header">
+      <div class="ministry-info editable" contenteditable="true">
+        الجمهورية العربية السورية<br>
+        وزارة التربية<br>
+        ${dir}<br>
+        مدرسة: ${school}
+      </div>
+      <div class="sheet-title-box">
+        <h2>بطاقة تحضير درس يومي</h2>
+        <p>منصة نجمتي التعليمية – المناهج المطورة</p>
+      </div>
+      <div class="ministry-info editable" contenteditable="true" style="text-align:left;">
+        العام الدراسي: 2026 – 2027 م<br>
+        الفصل الدراسي: الأول<br>
+        الزمن: 45 دقيقة
+      </div>
+    </div>
+
+    <table class="meta-table">
+      <tr>
+        <td class="lbl">المادة</td>
+        <td class="editable" contenteditable="true">${subj}</td>
+        <td class="lbl">الصف والشعبة</td>
+        <td class="editable" contenteditable="true">${section}</td>
+        <td class="lbl">التاريخ</td>
+        <td class="editable" contenteditable="true">${dateVal}</td>
+      </tr>
+      <tr>
+        <td class="lbl">الوحدة</td>
+        <td class="editable" contenteditable="true">${lesson.unit}</td>
+        <td class="lbl">عنوان الدرس</td>
+        <td class="editable" contenteditable="true" style="font-weight:800;color:#065f46;">${lesson.title}</td>
+        <td class="lbl">الحصة</td>
+        <td class="editable" contenteditable="true">${period}</td>
+      </tr>
+    </table>
+
+    <div class="plan-block">
+      <div class="plan-block-header">
+        <span>🎯 الأهداف السلوكية ومؤشرات الأداء المتوقعة</span>
+        <span style="font-size:12px;font-weight:500;">في نهاية الدرس يُتوقع من التلميذ أن:</span>
+      </div>
+      <div class="plan-block-body editable" contenteditable="true">
+        <p style="font-weight:800;color:#065f46;margin-bottom:4px;">أولاً – المجال المعرفي:</p>
+        <ul>${lesson.cognitive.map(i => `<li>${i}</li>`).join("")}</ul>
+        <p style="font-weight:800;color:#065f46;margin:8px 0 4px;">ثانياً – المجال المهاري (الحركي):</p>
+        <ul>${lesson.psychomotor.map(i => `<li>${i}</li>`).join("")}</ul>
+        <p style="font-weight:800;color:#065f46;margin:8px 0 4px;">ثالثاً – المجال الوجداني (القيمي):</p>
+        <ul>${lesson.affective.map(i => `<li>${i}</li>`).join("")}</ul>
+      </div>
+    </div>
+
+    <div class="plan-block">
+      <div class="plan-block-header gold">
+        <span>🧰 الوسائل التعليمية واستراتيجيات التعلم النشط</span>
+      </div>
+      <div class="plan-block-body editable" contenteditable="true">
+        <p><strong>الوسائل والتقنيات:</strong> ${lesson.tools}</p>
+        <p style="margin-top:6px;"><strong>استراتيجيات التدريس:</strong> ${lesson.strategies}</p>
+      </div>
+    </div>
+
+    <div class="plan-block">
+      <div class="plan-block-header">
+        <span>⏱️ سيناريو سير الدرس التفصيلي (45 دقيقة)</span>
+      </div>
+      <div class="plan-block-body editable" contenteditable="true">
+        <div class="stage-row">
+          <div class="stage-title"><span>1. التهيئة والتمهيد (كسر الجليد)</span><span class="time-pill">5 دقائق</span></div>
+          <p>${lesson.warmup}</p>
+        </div>
+        <div class="stage-row">
+          <div class="stage-title"><span>2. العرض والتنفيذ (خطوات الشرح المتدرجة)</span><span class="time-pill">20 دقيقة</span></div>
+          <ul>${lesson.presentation.map(step => `<li>${step}</li>`).join("")}</ul>
+        </div>
+        <div class="stage-row">
+          <div class="stage-title"><span>3. الأنشطة والتطبيق الصفي ومراعاة الفروق الفردية</span><span class="time-pill">10 دقائق</span></div>
+          <p>${lesson.activity}</p>
+        </div>
+        <div class="stage-row">
+          <div class="stage-title"><span>4. التقويم المرحلي والنهائي</span><span class="time-pill">7 دقائق</span></div>
+          <p>${lesson.evaluation}</p>
+        </div>
+        <div class="stage-row">
+          <div class="stage-title"><span>5. الإغلاق والواجب المنزلي</span><span class="time-pill">3 دقائق</span></div>
+          <p>${lesson.homework}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="plan-block">
+      <div class="plan-block-header" style="background:#334155;">
+        <span>📝 التأمل الذاتي وملاحظات المعلم بعد التنفيذ</span>
+      </div>
+      <div class="plan-block-body editable" contenteditable="true">
+        <p>• <strong>نقاط القوة ومستوى تفاعل التلاميذ:</strong> تفاعل التلاميذ بحماس مع الأنشطة البصرية والحركية.</p>
+        <p style="margin-top:4px;">• <strong>الصعوبات المرصودة وخطة المعالجة:</strong> متابعة فردية للتلاميذ الذين يحتاجون دعماً إضافياً في القراءة أو الكتابة.</p>
+      </div>
+    </div>
+
+    <div class="signatures editable" contenteditable="true">
+      <div>معلم/ة الصف: ${teacher}</div>
+      <div>توقيع إدارة المدرسة: ........................</div>
+      <div>توقيع الموجه التربوي: ........................</div>
+    </div>
+  `;
+}
+
+function copyPlanText() {
+  const text = lessonSheet.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById("toast");
+    toast.style.display = "block";
+    setTimeout(() => { toast.style.display = "none"; }, 2200);
+  });
+}
+
+populateLessons();
+generatePlan();
+</script>
+</body>
+</html>
